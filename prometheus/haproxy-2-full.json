@@ -113,7 +113,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "",
+      "description": "HTTP responses by status code and total requests, with backends shown below zero",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -424,7 +424,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "",
+      "description": "Data received and sent by frontends",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -506,7 +506,7 @@
         "tooltip": {
           "hideZeros": false,
           "mode": "multi",
-          "sort": "none"
+          "sort": "desc"
         }
       },
       "pluginVersion": "11.6.1",
@@ -545,7 +545,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "",
+      "description": "Data received and sent by backends",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -627,7 +627,7 @@
         "tooltip": {
           "hideZeros": false,
           "mode": "multi",
-          "sort": "none"
+          "sort": "desc"
         }
       },
       "pluginVersion": "11.6.1",
@@ -665,7 +665,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "",
+      "description": "Sessions created on frontends and backends",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -747,7 +747,7 @@
         "tooltip": {
           "hideZeros": false,
           "mode": "multi",
-          "sort": "none"
+          "sort": "desc"
         }
       },
       "pluginVersion": "11.6.1",
@@ -787,7 +787,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "",
+      "description": "Connections accepted by frontends and connection attempts to backends",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -869,7 +869,7 @@
         "tooltip": {
           "hideZeros": false,
           "mode": "multi",
-          "sort": "none"
+          "sort": "desc"
         }
       },
       "pluginVersion": "11.6.1",
@@ -909,6 +909,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Frontends and backends currently UP",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -940,7 +941,7 @@
             "spanNulls": false,
             "stacking": {
               "group": "A",
-              "mode": "normal"
+              "mode": "none"
             },
             "thresholdsStyle": {
               "mode": "off"
@@ -977,7 +978,7 @@
         "tooltip": {
           "hideZeros": false,
           "mode": "multi",
-          "sort": "none"
+          "sort": "desc"
         }
       },
       "pluginVersion": "11.6.1",
@@ -988,7 +989,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "sum(haproxy_frontend_status{instance=\"$host\",state=\"UP\"} == 1)",
+          "expr": "sum(haproxy_frontend_status{instance=\"$host\",state=\"UP\"})",
           "interval": "$interval",
           "legendFormat": "Front Up",
           "range": true,
@@ -1000,7 +1001,7 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "sum(haproxy_backend_status{instance=\"$host\",state=\"UP\"} ==1)",
+          "expr": "sum(haproxy_backend_status{instance=\"$host\",state=\"UP\"})",
           "interval": "$interval",
           "legendFormat": "Back Up",
           "range": true,
@@ -1015,6 +1016,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
+      "description": "Time since the HAProxy process started",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -1089,7 +1091,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 35
+        "y": 26
       },
       "id": 155,
       "panels": [
@@ -1098,7 +1100,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Requests received by frontends, with errors, denied and intercepted ones",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1172,14 +1174,33 @@
                     "value": "negative-Y"
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byRegexp",
+                  "options": "/.*Intercepted.*/"
+                },
+                "properties": [
+                  {
+                    "id": "custom.stacking",
+                    "value": {
+                      "group": "A",
+                      "mode": "none"
+                    }
+                  },
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  }
+                ]
               }
             ]
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 16203
+            "y": 27
           },
           "id": 46,
           "options": {
@@ -1247,7 +1268,7 @@
               "refId": "D"
             }
           ],
-          "title": "Front - HTTP requests Total / Error / Denied",
+          "title": "Front - HTTP requests Total / Error / Denied / Intercepted",
           "type": "timeseries"
         },
         {
@@ -1255,7 +1276,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Requests received by backends, with denied ones",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1321,10 +1342,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 12,
-            "y": 16203
+            "y": 27
           },
           "id": 134,
           "options": {
@@ -1376,7 +1397,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "HTTP responses sent by frontends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1429,10 +1450,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
+            "h": 10,
+            "w": 8,
             "x": 0,
-            "y": 16214
+            "y": 37
           },
           "id": 47,
           "options": {
@@ -1472,7 +1493,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "HTTP responses sent by backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1525,10 +1546,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 16214
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 37
           },
           "id": 24,
           "options": {
@@ -1568,6 +1589,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "HTTP responses received from servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1621,17 +1643,17 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16225
+            "h": 10,
+            "w": 8,
+            "x": 16,
+            "y": 37
           },
           "id": 242,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true,
               "sortBy": "Max",
               "sortDesc": true
@@ -1666,7 +1688,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "HTTP responses sent by frontends, by status code",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1719,10 +1741,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
+            "h": 10,
+            "w": 8,
             "x": 0,
-            "y": 16232
+            "y": 47
           },
           "id": 245,
           "options": {
@@ -1762,7 +1784,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "HTTP responses received by backends, by status code",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1815,10 +1837,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 16232
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 47
           },
           "id": 246,
           "options": {
@@ -1858,6 +1880,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "HTTP responses received from servers, by status code",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -1911,17 +1934,17 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16243
+            "h": 10,
+            "w": 8,
+            "x": 16,
+            "y": 47
           },
           "id": 240,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true,
               "sortBy": "Name",
               "sortDesc": false
@@ -1956,7 +1979,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "HTTP responses denied by rules on frontends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2009,10 +2032,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
+            "h": 10,
+            "w": 8,
             "x": 0,
-            "y": 16250
+            "y": 57
           },
           "id": 115,
           "options": {
@@ -2052,7 +2075,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "HTTP responses denied by rules on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2105,10 +2128,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 16250
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 57
           },
           "id": 126,
           "options": {
@@ -2148,7 +2171,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "HTTP responses denied by rules on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2202,17 +2225,17 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16261
+            "h": 10,
+            "w": 8,
+            "x": 16,
+            "y": 57
           },
           "id": 187,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
@@ -2245,7 +2268,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Connection retries and redispatches to servers, plus invalid server responses, by backend",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2293,7 +2316,7 @@
                   }
                 ]
               },
-              "unit": "reqps"
+              "unit": "ops"
             },
             "overrides": [
               {
@@ -2311,10 +2334,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
-            "x": 12,
-            "y": 16268
+            "x": 0,
+            "y": 67
           },
           "id": 35,
           "options": {
@@ -2365,7 +2388,7 @@
               "editorMode": "code",
               "expr": "rate(haproxy_backend_response_errors_total{proxy=~\"$backend\", instance=\"$host\"}[$__rate_interval])",
               "interval": "$interval",
-              "legendFormat": "Error {{ proxy }}",
+              "legendFormat": "Response Error {{ proxy }}",
               "range": true,
               "refId": "C"
             }
@@ -2378,7 +2401,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Connection retries and redispatches to servers, plus invalid server responses, by server",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2427,7 +2450,7 @@
                   }
                 ]
               },
-              "unit": "reqps"
+              "unit": "ops"
             },
             "overrides": [
               {
@@ -2445,17 +2468,17 @@
             ]
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16279
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 67
           },
           "id": 71,
           "options": {
             "legend": {
               "calcs": ["mean", "lastNotNull", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
@@ -2499,7 +2522,7 @@
               "editorMode": "code",
               "expr": "rate(haproxy_server_response_errors_total{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}[$__rate_interval])",
               "interval": "$interval",
-              "legendFormat": "Error {{ proxy }} / {{ server }}",
+              "legendFormat": "Response Error {{ proxy }} / {{ server }}",
               "range": true,
               "refId": "C"
             }
@@ -2521,7 +2544,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 36
+        "y": 27
       },
       "id": 182,
       "panels": [
@@ -2530,7 +2553,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Data received and sent by frontends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2596,10 +2619,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
+            "h": 10,
+            "w": 8,
             "x": 0,
-            "y": 16204
+            "y": 28
           },
           "id": 42,
           "options": {
@@ -2612,7 +2635,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -2651,7 +2674,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Data received and sent by backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2717,10 +2740,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 16204
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 28
           },
           "id": 1,
           "options": {
@@ -2733,7 +2756,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -2772,7 +2795,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Data received and sent by servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2839,23 +2862,23 @@
             ]
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16215
+            "h": 10,
+            "w": 8,
+            "x": 16,
+            "y": 28
           },
           "id": 129,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -2894,7 +2917,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Connections accepted and denied by frontends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -2960,10 +2983,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
+            "h": 10,
+            "w": 8,
             "x": 0,
-            "y": 16222
+            "y": 38
           },
           "id": 43,
           "options": {
@@ -2976,7 +2999,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -3016,7 +3039,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Connection attempts and failed connections to backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3082,10 +3105,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 16222
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 38
           },
           "id": 27,
           "options": {
@@ -3098,7 +3121,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -3137,7 +3160,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Connection attempts and failed connections to servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3204,23 +3227,23 @@
             ]
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16233
+            "h": 10,
+            "w": 8,
+            "x": 16,
+            "y": 38
           },
           "id": 130,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -3259,7 +3282,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Connections waiting in queue on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3312,10 +3335,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 16240
+            "y": 48
           },
           "id": 258,
           "options": {
@@ -3328,7 +3351,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -3354,7 +3377,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Connections waiting in queue on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3407,10 +3430,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 12,
-            "y": 16240
+            "y": 48
           },
           "id": 259,
           "options": {
@@ -3423,7 +3446,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -3449,7 +3472,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Reused connections on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3502,10 +3525,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
-            "x": 12,
-            "y": 16251
+            "x": 0,
+            "y": 58
           },
           "id": 131,
           "options": {
@@ -3518,7 +3541,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -3544,7 +3567,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Reused connections on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3598,23 +3621,23 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16262
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 58
           },
           "id": 179,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -3640,7 +3663,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Requests or connections aborted by the client or the server, on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3706,10 +3729,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
-            "x": 12,
-            "y": 16269
+            "x": 0,
+            "y": 68
           },
           "id": 128,
           "options": {
@@ -3762,7 +3785,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Requests or connections aborted by the client or the server, on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3829,17 +3852,17 @@
             ]
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16280
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 68
           },
           "id": 146,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
@@ -3885,7 +3908,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Server connections in use, idle and estimated as needed",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -3938,10 +3961,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 16287
+            "y": 78
           },
           "id": 261,
           "options": {
@@ -3954,7 +3977,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -4004,7 +4027,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Idle server connections that are safe or unsafe to reuse",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4057,10 +4080,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 12,
-            "y": 16287
+            "y": 78
           },
           "id": 262,
           "options": {
@@ -4073,7 +4096,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -4120,7 +4143,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 37
+        "y": 28
       },
       "id": 157,
       "panels": [
@@ -4129,7 +4152,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Sessions created on frontends, with denied ones",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4195,10 +4218,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
+            "h": 10,
+            "w": 8,
             "x": 0,
-            "y": 38
+            "y": 29
           },
           "id": 45,
           "options": {
@@ -4211,7 +4234,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -4224,7 +4247,7 @@
               "editorMode": "code",
               "expr": "rate(haproxy_frontend_sessions_total{proxy=~\"$frontend\",instance=\"$host\"}[$__rate_interval])",
               "interval": "$interval",
-              "legendFormat": "Total {{ proxy }}",
+              "legendFormat": "Accepted {{ proxy }}",
               "metric": "",
               "range": true,
               "refId": "A"
@@ -4241,20 +4264,6 @@
               "metric": "",
               "range": true,
               "refId": "B"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "haproxy_frontend_current_sessions{proxy=~\"$frontend\",instance=\"$host\"}",
-              "hide": true,
-              "interval": "$interval",
-              "legendFormat": "Current active {{ proxy }}",
-              "metric": "",
-              "range": true,
-              "refId": "C"
             }
           ],
           "title": "Front - Sessions",
@@ -4265,7 +4274,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Sessions created on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4318,10 +4327,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 38
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 29
           },
           "id": 30,
           "options": {
@@ -4334,7 +4343,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -4351,20 +4360,6 @@
               "metric": "",
               "range": true,
               "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "haproxy_backend_current_sessions{proxy=~\"$backend\",instance=\"$host\"}",
-              "hide": true,
-              "interval": "$interval",
-              "legendFormat": "Current active {{ proxy }}",
-              "metric": "",
-              "range": true,
-              "refId": "B"
             }
           ],
           "title": "Back - Sessions",
@@ -4375,7 +4370,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Sessions created on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -4429,23 +4424,23 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 49
+            "h": 10,
+            "w": 8,
+            "x": 16,
+            "y": 29
           },
           "id": 61,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -4472,258 +4467,16 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Highest concurrent sessions reached on frontends",
           "fieldConfig": {
             "defaults": {
               "color": {
                 "mode": "palette-classic"
               },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "fieldMinMax": false,
+              "decimals": 0,
               "links": [],
               "mappings": [],
-              "max": 100,
               "min": 0,
-              "thresholds": {
-                "mode": "percentage",
-                "steps": [
-                  {
-                    "color": "green"
-                  },
-                  {
-                    "color": "#EAB839",
-                    "value": 70
-                  },
-                  {
-                    "color": "red",
-                    "value": 90
-                  }
-                ]
-              },
-              "unit": "percent"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 0,
-            "y": 56
-          },
-          "id": 221,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "(haproxy_frontend_limit_sessions{proxy=~\"$frontend\", instance=\"$host\"} > bool 0) * ((max_over_time(haproxy_frontend_current_sessions{proxy=~\"$frontend\", instance=\"$host\"}[$__rate_interval]) / haproxy_frontend_limit_sessions{proxy=~\"$frontend\", instance=\"$host\"}) * 100)",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }}",
-              "range": true,
-              "refId": "C"
-            }
-          ],
-          "title": "Front - Session usage",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "fieldMinMax": false,
-              "links": [],
-              "mappings": [],
-              "max": 100,
-              "min": 0,
-              "thresholds": {
-                "mode": "percentage",
-                "steps": [
-                  {
-                    "color": "green"
-                  },
-                  {
-                    "color": "#EAB839",
-                    "value": 70
-                  },
-                  {
-                    "color": "red",
-                    "value": 90
-                  }
-                ]
-              },
-              "unit": "percent"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 56
-          },
-          "id": 243,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "(haproxy_backend_limit_sessions{proxy=~\"$backend\", instance=\"$host\"} > bool 0) * ((max_over_time(haproxy_backend_current_sessions{proxy=~\"$backend\", instance=\"$host\"}[$__rate_interval]) / haproxy_backend_limit_sessions{proxy=~\"$backend\", instance=\"$host\"}) * 100)",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }}",
-              "range": true,
-              "refId": "C"
-            }
-          ],
-          "title": "Back - Session usage",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "normal"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4732,29 +4485,39 @@
                   }
                 ]
               },
-              "unit": "none"
+              "unit": "short"
             },
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
+            "h": 6,
+            "w": 8,
             "x": 0,
-            "y": 67
+            "y": 39
           },
           "id": 254,
           "options": {
+            "displayMode": "basic",
             "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
+              "calcs": [],
+              "displayMode": "list",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": false
             },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
+            "maxVizHeight": 300,
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "auto",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "text": {},
+            "valueMode": "color"
           },
           "pluginVersion": "11.6.1",
           "targets": [
@@ -4770,70 +4533,26 @@
               "metric": "",
               "range": true,
               "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "haproxy_frontend_current_sessions{proxy=~\"$frontend\",instance=\"$host\"}",
-              "hide": true,
-              "interval": "$interval",
-              "legendFormat": "Current active {{ proxy }}",
-              "metric": "",
-              "range": true,
-              "refId": "C"
             }
           ],
           "title": "Front - Sessions Max",
-          "type": "timeseries"
+          "type": "bargauge"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Highest concurrent sessions reached on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
                 "mode": "palette-classic"
               },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "normal"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
+              "decimals": 0,
               "links": [],
               "mappings": [],
+              "min": 0,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4842,29 +4561,39 @@
                   }
                 ]
               },
-              "unit": "none"
+              "unit": "short"
             },
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 67
+            "h": 6,
+            "w": 8,
+            "x": 8,
+            "y": 39
           },
           "id": 256,
           "options": {
+            "displayMode": "basic",
             "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
+              "calcs": [],
+              "displayMode": "list",
               "placement": "bottom",
-              "showLegend": true
+              "showLegend": false
             },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
+            "maxVizHeight": 300,
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "auto",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "text": {},
+            "valueMode": "color"
           },
           "pluginVersion": "11.6.1",
           "targets": [
@@ -4880,71 +4609,26 @@
               "metric": "",
               "range": true,
               "refId": "A"
-            },
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "haproxy_backend_current_sessions{proxy=~\"$backend\",instance=\"$host\"}",
-              "hide": true,
-              "interval": "$interval",
-              "legendFormat": "Current active {{ proxy }}",
-              "metric": "",
-              "range": true,
-              "refId": "C"
             }
           ],
           "title": "Back - Sessions Max",
-          "type": "timeseries"
+          "type": "bargauge"
         },
         {
           "datasource": {
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Highest concurrent sessions reached on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
                 "mode": "palette-classic"
               },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "decimals": 1,
+              "decimals": 0,
               "links": [],
               "mappings": [],
+              "min": 0,
               "thresholds": {
                 "mode": "absolute",
                 "steps": [
@@ -4953,29 +4637,39 @@
                   }
                 ]
               },
-              "unit": "none"
+              "unit": "short"
             },
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 78
+            "h": 6,
+            "w": 8,
+            "x": 16,
+            "y": 39
           },
           "id": 257,
           "options": {
+            "displayMode": "basic",
             "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "right",
-              "showLegend": true
+              "calcs": [],
+              "displayMode": "list",
+              "placement": "bottom",
+              "showLegend": false
             },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
+            "maxVizHeight": 300,
+            "minVizHeight": 16,
+            "minVizWidth": 8,
+            "namePlacement": "auto",
+            "orientation": "horizontal",
+            "reduceOptions": {
+              "calcs": ["lastNotNull"],
+              "fields": "",
+              "values": false
+            },
+            "showUnfilled": true,
+            "sizing": "auto",
+            "text": {},
+            "valueMode": "color"
           },
           "pluginVersion": "11.6.1",
           "targets": [
@@ -4994,6 +4688,112 @@
             }
           ],
           "title": "Server - Sessions Max",
+          "type": "bargauge"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Current sessions as a percentage of the frontend limit",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "fieldMinMax": false,
+              "links": [],
+              "mappings": [],
+              "max": 100,
+              "min": 0,
+              "thresholds": {
+                "mode": "percentage",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "#EAB839",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              },
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 0,
+            "y": 45
+          },
+          "id": 221,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "haproxy_frontend_current_sessions{proxy=~\"$frontend\", instance=\"$host\"} / on(proxy, instance) (haproxy_frontend_limit_sessions{proxy=~\"$frontend\", instance=\"$host\"} > 0) * 100",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }}",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Front - Session usage",
           "type": "timeseries"
         },
         {
@@ -5001,7 +4801,113 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Current sessions as a percentage of the backend limit, which is fullconn",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "fieldMinMax": false,
+              "links": [],
+              "mappings": [],
+              "max": 100,
+              "min": 0,
+              "thresholds": {
+                "mode": "percentage",
+                "steps": [
+                  {
+                    "color": "green"
+                  },
+                  {
+                    "color": "#EAB839",
+                    "value": 70
+                  },
+                  {
+                    "color": "red",
+                    "value": 90
+                  }
+                ]
+              },
+              "unit": "percent"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 45
+          },
+          "id": 243,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "haproxy_backend_current_sessions{proxy=~\"$backend\", instance=\"$host\"} / on(proxy, instance) (haproxy_backend_limit_sessions{proxy=~\"$backend\", instance=\"$host\"} > 0) * 100",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }}",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Back - Session usage",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Failed HTTP header rewrites on frontends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5054,10 +4960,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
+            "h": 10,
+            "w": 8,
             "x": 0,
-            "y": 85
+            "y": 55
           },
           "id": 119,
           "options": {
@@ -5097,7 +5003,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Failed HTTP header rewrites on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5150,10 +5056,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 85
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 55
           },
           "id": 117,
           "options": {
@@ -5193,7 +5099,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Failed HTTP header rewrites on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5247,17 +5153,17 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 96
+            "h": 10,
+            "w": 8,
+            "x": 16,
+            "y": 55
           },
           "id": 137,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
@@ -5299,7 +5205,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 38
+        "y": 29
       },
       "id": 176,
       "panels": [
@@ -5308,7 +5214,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Average time to connect to servers, over the last requests, on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5361,10 +5267,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 130
+            "y": 30
           },
           "id": 132,
           "options": {
@@ -5377,7 +5283,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -5404,103 +5310,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "s"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 130
-          },
-          "id": 178,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "haproxy_backend_total_time_average_seconds{proxy=~\"$backend\",instance=\"$host\"}",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }}",
-              "metric": "haproxy_backend_current_queue",
-              "range": true,
-              "refId": "D"
-            }
-          ],
-          "title": "Back - Average total conn. time",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
+          "description": "Average time to connect to servers, over the last requests, on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5553,23 +5363,23 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 141
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 30
           },
           "id": 135,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -5596,103 +5406,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 0,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "s"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 148
-          },
-          "id": 184,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "right",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "haproxy_server_total_time_average_seconds{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }} / {{ server }}",
-              "metric": "haproxy_backend_current_queue",
-              "range": true,
-              "refId": "D"
-            }
-          ],
-          "title": "Server - Average total conn. time",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
+          "description": "Average total time of the last requests, including queue, connect and response, on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5745,10 +5459,202 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 155
+            "y": 40
+          },
+          "id": 178,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "haproxy_backend_total_time_average_seconds{proxy=~\"$backend\",instance=\"$host\"}",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }}",
+              "metric": "haproxy_backend_current_queue",
+              "range": true,
+              "refId": "D"
+            }
+          ],
+          "title": "Back - Average total time",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Average total time of the last requests, including queue, connect and response, on servers",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 40
+          },
+          "id": 184,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "haproxy_server_total_time_average_seconds{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }} / {{ server }}",
+              "metric": "haproxy_backend_current_queue",
+              "range": true,
+              "refId": "D"
+            }
+          ],
+          "title": "Server - Average total time",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Average time waiting for the server response, over the last requests, on backends",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 0,
+            "y": 50
           },
           "id": 177,
           "options": {
@@ -5761,7 +5667,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -5788,7 +5694,103 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Average time waiting for the server response, over the last requests, on servers",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 0,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 50
+          },
+          "id": 183,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "haproxy_server_response_time_average_seconds{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }} / {{ server }}",
+              "metric": "haproxy_backend_current_queue",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Server - Average response time",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Average time spent in queue, over the last requests, on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5841,10 +5843,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
-            "x": 12,
-            "y": 155
+            "x": 0,
+            "y": 60
           },
           "id": 127,
           "options": {
@@ -5857,7 +5859,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -5884,7 +5886,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Average time spent in queue, over the last requests, on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -5937,119 +5939,23 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 166
-          },
-          "id": 183,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "right",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "haproxy_server_response_time_average_seconds{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }} / {{ server }}",
-              "metric": "haproxy_backend_current_queue",
-              "range": true,
-              "refId": "C"
-            }
-          ],
-          "title": "Server - Average response time",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 0,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "s"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 173
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 60
           },
           "id": 133,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -6085,7 +5991,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 39
+        "y": 30
       },
       "id": 158,
       "panels": [
@@ -6094,7 +6000,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Backend transitions from UP to DOWN",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6147,10 +6053,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 131
+            "y": 31
           },
           "id": 38,
           "options": {
@@ -6163,7 +6069,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "asc"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -6190,7 +6096,104 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Server transitions from UP to DOWN",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "decimals": 2,
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "eps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 31
+          },
+          "id": 56,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_server_check_up_down_total{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }} / {{ server }}",
+              "metric": "",
+              "range": true,
+              "refId": "B"
+            }
+          ],
+          "title": "Server - UP->DOWN transitions",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "User and effective weight of backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6256,10 +6259,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
-            "x": 12,
-            "y": 131
+            "x": 0,
+            "y": 41
           },
           "id": 39,
           "options": {
@@ -6272,7 +6275,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "asc"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -6312,104 +6315,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "decimals": 2,
-              "links": [],
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "eps"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 142
-          },
-          "id": 56,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "right",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "rate(haproxy_server_check_up_down_total{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}[$__rate_interval])",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }} / {{ server }}",
-              "metric": "",
-              "range": true,
-              "refId": "B"
-            }
-          ],
-          "title": "Server - UP->DOWN transitions",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
+          "description": "User and effective weight of servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6475,23 +6381,23 @@
             ]
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 149
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 41
           },
           "id": 73,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -6531,6 +6437,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Active servers that are UP in each backend",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6583,10 +6490,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 156
+            "y": 51
           },
           "id": 244,
           "options": {
@@ -6626,6 +6533,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Backup servers that are UP in each backend",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6678,10 +6586,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 12,
-            "y": 156
+            "y": 51
           },
           "id": 208,
           "options": {
@@ -6720,7 +6628,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Failed health checks on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6774,23 +6682,23 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
+            "h": 10,
+            "w": 12,
             "x": 0,
-            "y": 167
+            "y": 61
           },
           "id": 185,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -6817,7 +6725,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Duration of the last health check on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6870,23 +6778,23 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 174
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 61
           },
           "id": 204,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -6913,7 +6821,292 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Downtime accrued by backends in the selected interval",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 0,
+            "y": 71
+          },
+          "id": 267,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "increase(haproxy_backend_downtime_seconds_total{proxy=~\"$backend\",instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Back - Downtime",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Downtime accrued by servers in the selected interval",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 71
+          },
+          "id": 268,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "increase(haproxy_server_downtime_seconds_total{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }} / {{ server }}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Server - Downtime",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Time since traffic was last seen on backends",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 0,
+            "y": 81
+          },
+          "id": 269,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "haproxy_backend_last_session_seconds{proxy=~\"$backend\",instance=\"$host\"}",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Back - Time since last session",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Time since traffic was last seen on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -6967,23 +7160,23 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 181
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 81
           },
           "id": 144,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true
             },
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "asc"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -7002,7 +7195,7 @@
               "refId": "A"
             }
           ],
-          "title": "Server - Last session assigned",
+          "title": "Server - Time since last session",
           "type": "timeseries"
         },
         {
@@ -7010,387 +7203,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "s"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 0,
-            "y": 188
-          },
-          "id": 267,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "increase(haproxy_backend_downtime_seconds_total{proxy=~\"$backend\",instance=\"$host\"}[$__rate_interval])",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }}",
-              "range": true,
-              "refId": "A"
-            }
-          ],
-          "title": "Back - Downtime",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "s"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 188
-          },
-          "id": 268,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "increase(haproxy_server_downtime_seconds_total{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}[$__rate_interval])",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }} / {{ server }}",
-              "range": true,
-              "refId": "A"
-            }
-          ],
-          "title": "Server - Downtime",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "s"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 0,
-            "y": 199
-          },
-          "id": 269,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "haproxy_backend_last_session_seconds{proxy=~\"$backend\",instance=\"$host\"}",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }}",
-              "range": true,
-              "refId": "A"
-            }
-          ],
-          "title": "Back - Last Session",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 20,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 1,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "s"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 199
-          },
-          "id": 270,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "haproxy_server_check_last_change_seconds{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }} / {{ server }}",
-              "range": true,
-              "refId": "A"
-            }
-          ],
-          "title": "Server - Check Last Change",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "description": "",
+          "description": "Requests routed by load balancing on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7443,10 +7256,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 210
+            "y": 91
           },
           "id": 264,
           "options": {
@@ -7459,7 +7272,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -7485,7 +7298,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Requests routed by load balancing on servers",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7538,10 +7351,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 12,
-            "y": 210
+            "y": 91
           },
           "id": 265,
           "options": {
@@ -7554,7 +7367,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -7574,6 +7387,196 @@
           ],
           "title": "Server - Loadbalanced",
           "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Time since the last state change of backends",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 0,
+            "y": 101
+          },
+          "id": 274,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "haproxy_backend_check_last_change_seconds{proxy=~\"$backend\",instance=\"$host\"}",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Back - Check Last Change",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Time since the last state change of servers",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "s"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 101
+          },
+          "id": 270,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "haproxy_server_check_last_change_seconds{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }} / {{ server }}",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Server - Check Last Change",
+          "type": "timeseries"
         }
       ],
       "title": "Health and Weight",
@@ -7589,7 +7592,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 40
+        "y": 31
       },
       "id": 159,
       "panels": [
@@ -7598,7 +7601,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Cache lookups and hits on frontends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7658,16 +7661,23 @@
                   {
                     "id": "custom.fillOpacity",
                     "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [10, 4, 2, 4],
+                      "fill": "dash"
+                    }
                   }
                 ]
               }
             ]
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 16208
+            "y": 32
           },
           "id": 121,
           "options": {
@@ -7680,7 +7690,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "asc"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -7720,7 +7730,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Cache lookups and hits on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7780,16 +7790,23 @@
                   {
                     "id": "custom.fillOpacity",
                     "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [10, 4, 2, 4],
+                      "fill": "dash"
+                    }
                   }
                 ]
               }
             ]
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 12,
-            "y": 16208
+            "y": 32
           },
           "id": 139,
           "options": {
@@ -7802,7 +7819,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "asc"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -7842,7 +7859,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Data in, out and bypassed by the HTTP compressor on frontends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -7920,10 +7937,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 16219
+            "y": 42
           },
           "id": 231,
           "options": {
@@ -7936,7 +7953,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "asc"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -7989,7 +8006,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Data in, out and bypassed by the HTTP compressor on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8067,10 +8084,10 @@
             ]
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 12,
-            "y": 16219
+            "y": 42
           },
           "id": 140,
           "options": {
@@ -8083,7 +8100,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "asc"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -8136,7 +8153,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Responses compressed on frontends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8189,10 +8206,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 0,
-            "y": 16230
+            "y": 52
           },
           "id": 123,
           "options": {
@@ -8205,7 +8222,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "asc"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -8232,7 +8249,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Responses compressed on backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8285,10 +8302,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
             "x": 12,
-            "y": 16230
+            "y": 52
           },
           "id": 141,
           "options": {
@@ -8301,7 +8318,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "asc"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -8337,7 +8354,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 41
+        "y": 32
       },
       "id": 160,
       "panels": [
@@ -8346,6 +8363,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Frontend status, ON when UP",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8412,10 +8430,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
+            "h": 10,
+            "w": 8,
             "x": 0,
-            "y": 16209
+            "y": 33
           },
           "id": 113,
           "options": {
@@ -8455,6 +8473,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Backend status, ON when UP",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8521,10 +8540,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 16209
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 33
           },
           "id": 238,
           "options": {
@@ -8564,7 +8583,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Server status, ON when UP",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8631,17 +8650,17 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16220
+            "h": 10,
+            "w": 8,
+            "x": 16,
+            "y": 33
           },
           "id": 145,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true,
               "sortBy": "Max",
               "sortDesc": true
@@ -8649,7 +8668,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -8676,7 +8695,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Servers currently in a state other than UP or DOWN, such as MAINT, DRAIN or NOLB",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -8727,22 +8746,22 @@
                   }
                 ]
               },
-              "unit": "none"
+              "unit": "short"
             },
             "overrides": []
           },
           "gridPos": {
-            "h": 7,
-            "w": 24,
+            "h": 10,
+            "w": 12,
             "x": 0,
-            "y": 16227
+            "y": 43
           },
           "id": 237,
           "options": {
             "legend": {
               "calcs": ["min", "mean", "max"],
               "displayMode": "table",
-              "placement": "right",
+              "placement": "bottom",
               "showLegend": true,
               "sortBy": "Max",
               "sortDesc": true
@@ -8750,7 +8769,7 @@
             "tooltip": {
               "hideZeros": false,
               "mode": "multi",
-              "sort": "none"
+              "sort": "desc"
             }
           },
           "pluginVersion": "11.6.1",
@@ -8761,7 +8780,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "haproxy_server_status{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\",state!~\"UP|DOWN\"}",
+              "expr": "haproxy_server_status{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\",state!~\"UP|DOWN\"} > 0",
               "interval": "$interval",
               "legendFormat": "{{ proxy }} / {{ server }} - {{state}}",
               "metric": "",
@@ -8777,293 +8796,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 10,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 2,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "min": 0,
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "eps"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 0,
-            "y": 16234
-          },
-          "id": 205,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "rate(haproxy_frontend_internal_errors_total{proxy=~\"$frontend\",instance=\"$host\"}[$__rate_interval])",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }}",
-              "metric": "",
-              "range": true,
-              "refId": "A"
-            }
-          ],
-          "title": "Front - Internal errors",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 10,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 2,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "min": 0,
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "eps"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 11,
-            "w": 12,
-            "x": 12,
-            "y": 16234
-          },
-          "id": 171,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "bottom",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "rate(haproxy_backend_internal_errors_total{proxy=~\"$backend\",instance=\"$host\"}[$__rate_interval])",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }}",
-              "metric": "",
-              "range": true,
-              "refId": "A"
-            }
-          ],
-          "title": "Back - Internal errors",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
-          "fieldConfig": {
-            "defaults": {
-              "color": {
-                "mode": "palette-classic"
-              },
-              "custom": {
-                "axisBorderShow": false,
-                "axisCenteredZero": false,
-                "axisColorMode": "text",
-                "axisLabel": "",
-                "axisPlacement": "auto",
-                "barAlignment": 0,
-                "barWidthFactor": 0.6,
-                "drawStyle": "line",
-                "fillOpacity": 10,
-                "gradientMode": "none",
-                "hideFrom": {
-                  "legend": false,
-                  "tooltip": false,
-                  "viz": false
-                },
-                "insertNulls": false,
-                "lineInterpolation": "linear",
-                "lineWidth": 2,
-                "pointSize": 5,
-                "scaleDistribution": {
-                  "type": "linear"
-                },
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                },
-                "thresholdsStyle": {
-                  "mode": "off"
-                }
-              },
-              "links": [],
-              "mappings": [],
-              "thresholds": {
-                "mode": "absolute",
-                "steps": [
-                  {
-                    "color": "green"
-                  }
-                ]
-              },
-              "unit": "eps"
-            },
-            "overrides": []
-          },
-          "gridPos": {
-            "h": 7,
-            "w": 24,
-            "x": 0,
-            "y": 16245
-          },
-          "id": 172,
-          "options": {
-            "legend": {
-              "calcs": ["min", "mean", "max"],
-              "displayMode": "table",
-              "placement": "right",
-              "showLegend": true
-            },
-            "tooltip": {
-              "hideZeros": false,
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "pluginVersion": "11.6.1",
-          "targets": [
-            {
-              "datasource": {
-                "type": "prometheus",
-                "uid": "${DS_PROMETHEUS}"
-              },
-              "editorMode": "code",
-              "expr": "rate(haproxy_server_internal_errors_total{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}[$__rate_interval])",
-              "interval": "$interval",
-              "legendFormat": "{{ proxy }} / {{ server }}",
-              "metric": "",
-              "range": true,
-              "refId": "A"
-            }
-          ],
-          "title": "Server - Internal errors",
-          "type": "timeseries"
-        },
-        {
-          "datasource": {
-            "type": "prometheus",
-            "uid": "${DS_PROMETHEUS}"
-          },
+          "description": "Stick table entries in use and table size, by stick table",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -9116,10 +8849,10 @@
             "overrides": []
           },
           "gridPos": {
-            "h": 11,
+            "h": 10,
             "w": 12,
-            "x": 0,
-            "y": 16252
+            "x": 12,
+            "y": 43
           },
           "id": 173,
           "options": {
@@ -9143,7 +8876,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "haproxy_sticktable_size{name=~\"$backend\",instance=\"$host\"}",
+              "expr": "haproxy_sticktable_size{instance=\"$host\"}",
               "interval": "$interval",
               "legendFormat": "{{ name }} - Size",
               "metric": "",
@@ -9156,7 +8889,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "haproxy_sticktable_used{name=~\"$backend\",instance=\"$host\"}",
+              "expr": "haproxy_sticktable_used{instance=\"$host\"}",
               "interval": "$interval",
               "legendFormat": "{{ name }} - Used",
               "metric": "",
@@ -9165,6 +8898,296 @@
             }
           ],
           "title": "Sticktable usage",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Internal errors on frontends",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "eps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 8,
+            "x": 0,
+            "y": 53
+          },
+          "id": 205,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_frontend_internal_errors_total{proxy=~\"$frontend\",instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }}",
+              "metric": "",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Front - Internal errors",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Internal errors on backends",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "eps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 8,
+            "x": 8,
+            "y": 53
+          },
+          "id": 171,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_backend_internal_errors_total{proxy=~\"$backend\",instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }}",
+              "metric": "",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Back - Internal errors",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "Internal errors on servers",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 10,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 2,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "eps"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 8,
+            "x": 16,
+            "y": 53
+          },
+          "id": 172,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_server_internal_errors_total{proxy=~\"$backend\",server=~\"$server\",instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "{{ proxy }} / {{ server }}",
+              "metric": "",
+              "range": true,
+              "refId": "A"
+            }
+          ],
+          "title": "Server - Internal errors",
           "type": "timeseries"
         }
       ],
@@ -9181,7 +9204,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 42
+        "y": 33
       },
       "id": 166,
       "panels": [
@@ -9190,6 +9213,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Highest connection rate reached and its configured limit",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -9238,7 +9262,7 @@
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "ops"
             },
             "overrides": [
               {
@@ -9273,7 +9297,7 @@
             "h": 10,
             "w": 8,
             "x": 0,
-            "y": 7259
+            "y": 34
           },
           "id": 100,
           "options": {
@@ -9326,6 +9350,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Current connections and the hard limit per process",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -9409,7 +9434,7 @@
             "h": 10,
             "w": 8,
             "x": 8,
-            "y": 7259
+            "y": 34
           },
           "id": 249,
           "options": {
@@ -9462,6 +9487,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Highest session rate reached and its configured limit",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -9509,7 +9535,7 @@
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "ops"
             },
             "overrides": [
               {
@@ -9544,7 +9570,7 @@
             "h": 10,
             "w": 8,
             "x": 16,
-            "y": 7259
+            "y": 34
           },
           "id": 101,
           "options": {
@@ -9589,7 +9615,7 @@
               "refId": "B"
             }
           ],
-          "title": "Process - Sessions limits",
+          "title": "Process - Session rate limits",
           "type": "timeseries"
         },
         {
@@ -9597,6 +9623,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Highest SSL connection rate reached and its configured limit",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -9645,7 +9672,7 @@
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "ops"
             },
             "overrides": [
               {
@@ -9684,7 +9711,7 @@
             "h": 10,
             "w": 8,
             "x": 0,
-            "y": 7269
+            "y": 44
           },
           "id": 248,
           "options": {
@@ -9710,7 +9737,7 @@
               "editorMode": "code",
               "expr": "haproxy_process_max_ssl_rate{instance=\"$host\"}",
               "interval": "$interval",
-              "legendFormat": "Highest ConnRate reached on this worker process since started (in connections per second)",
+              "legendFormat": "Highest SslRate reached on this worker process since started (in connections per second)",
               "metric": "",
               "range": true,
               "refId": "A"
@@ -9737,6 +9764,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Current SSL connections, frontend and backend, and the hard limit",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -9824,7 +9852,7 @@
             "h": 10,
             "w": 8,
             "x": 8,
-            "y": 7269
+            "y": 44
           },
           "id": 252,
           "options": {
@@ -9877,6 +9905,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "SSL keys created on frontends and backends",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -9945,7 +9974,7 @@
             "h": 10,
             "w": 8,
             "x": 16,
-            "y": 7269
+            "y": 44
           },
           "id": 103,
           "options": {
@@ -9998,6 +10027,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "SSL session cache lookups and misses, and SSL connections",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10078,7 +10108,7 @@
             "h": 10,
             "w": 8,
             "x": 0,
-            "y": 7279
+            "y": 54
           },
           "id": 104,
           "options": {
@@ -10144,6 +10174,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Frontend SSL connections that reused a session instead of creating a new key",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10199,7 +10230,7 @@
             "h": 10,
             "w": 8,
             "x": 8,
-            "y": 7279
+            "y": 54
           },
           "id": 150,
           "options": {
@@ -10239,6 +10270,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Memory used by HTTP compression and its configured limit",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10287,7 +10319,7 @@
                   }
                 ]
               },
-              "unit": "short"
+              "unit": "bytes"
             },
             "overrides": [
               {
@@ -10326,7 +10358,7 @@
             "h": 10,
             "w": 8,
             "x": 16,
-            "y": 7279
+            "y": 54
           },
           "id": 253,
           "options": {
@@ -10388,7 +10420,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 43
+        "y": 34
       },
       "id": 169,
       "panels": [
@@ -10397,7 +10429,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
-          "description": "",
+          "description": "Failed DNS resolutions",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10469,7 +10501,7 @@
             "h": 10,
             "w": 8,
             "x": 0,
-            "y": 7260
+            "y": 35
           },
           "id": 216,
           "options": {
@@ -10495,7 +10527,7 @@
               "editorMode": "code",
               "expr": "rate(haproxy_process_failed_resolutions{instance=\"$host\"}[$__rate_interval])",
               "interval": "$interval",
-              "legendFormat": "Total number of failed DNS resolutions in current worker process since started",
+              "legendFormat": "Failed DNS resolutions",
               "metric": "",
               "range": true,
               "refId": "A"
@@ -10509,6 +10541,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Pipes in use and free for splicing, with the configured limit",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10556,7 +10589,7 @@
                   }
                 ]
               },
-              "unit": "ops"
+              "unit": "short"
             },
             "overrides": [
               {
@@ -10572,13 +10605,9 @@
                   {
                     "id": "custom.stacking",
                     "value": {
-                      "group": false,
-                      "mode": "normal"
+                      "group": "A",
+                      "mode": "none"
                     }
-                  },
-                  {
-                    "id": "custom.fillOpacity",
-                    "value": 0
                   },
                   {
                     "id": "custom.lineStyle",
@@ -10595,18 +10624,6 @@
                     }
                   }
                 ]
-              },
-              {
-                "matcher": {
-                  "id": "byRegexp",
-                  "options": "/.*limit.*/"
-                },
-                "properties": [
-                  {
-                    "id": "unit",
-                    "value": "short"
-                  }
-                ]
               }
             ]
           },
@@ -10614,7 +10631,7 @@
             "h": 10,
             "w": 8,
             "x": 8,
-            "y": 7260
+            "y": 35
           },
           "id": 99,
           "options": {
@@ -10651,7 +10668,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "rate(haproxy_process_pipes_used_total{instance=\"$host\"}[$__rate_interval])",
+              "expr": "haproxy_process_pipes_used_total{instance=\"$host\"}",
               "interval": "$interval",
               "legendFormat": "Used pipes",
               "metric": "",
@@ -10664,7 +10681,7 @@
                 "uid": "${DS_PROMETHEUS}"
               },
               "editorMode": "code",
-              "expr": "rate(haproxy_process_pipes_free_total{instance=\"$host\"}[$__rate_interval])",
+              "expr": "haproxy_process_pipes_free_total{instance=\"$host\"}",
               "interval": "$interval",
               "legendFormat": "Free pipes",
               "metric": "",
@@ -10680,6 +10697,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Active listeners in the process",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10736,7 +10754,7 @@
             "h": 10,
             "w": 8,
             "x": 16,
-            "y": 7260
+            "y": 35
           },
           "id": 247,
           "options": {
@@ -10776,6 +10794,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Memory allocated and used by pools, with the configured limit",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10851,6 +10870,25 @@
                     "value": 0
                   }
                 ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Memory used in pools"
+                },
+                "properties": [
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [10, 4, 2, 4],
+                      "fill": "dash"
+                    }
+                  }
+                ]
               }
             ]
           },
@@ -10858,7 +10896,7 @@
             "h": 10,
             "w": 8,
             "x": 0,
-            "y": 7270
+            "y": 45
           },
           "id": 87,
           "options": {
@@ -10924,6 +10962,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Rate of failed pool allocations",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -10980,7 +11019,7 @@
             "h": 10,
             "w": 8,
             "x": 8,
-            "y": 7270
+            "y": 45
           },
           "id": 88,
           "options": {
@@ -11012,7 +11051,7 @@
               "refId": "A"
             }
           ],
-          "title": "Process - Pool allocations",
+          "title": "Process - Pool allocation failures",
           "type": "timeseries"
         },
         {
@@ -11020,6 +11059,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Active jobs and those that cannot be stopped during a soft stop",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11070,13 +11110,33 @@
               },
               "unit": "short"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Current number of active jobs that can't be stopped during a soft stop"
+                },
+                "properties": [
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [10, 4, 2, 4],
+                      "fill": "dash"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "gridPos": {
             "h": 10,
             "w": 8,
             "x": 16,
-            "y": 7270
+            "y": 45
           },
           "id": 109,
           "options": {
@@ -11102,7 +11162,7 @@
               "editorMode": "code",
               "expr": "haproxy_process_jobs{instance=\"$host\"}",
               "interval": "$interval",
-              "legendFormat": "Current number of active jobs (listeners, sessions, open devices)",
+              "legendFormat": "Current number of active jobs (frontend connections, master connections, listeners)",
               "metric": "",
               "range": true,
               "refId": "A"
@@ -11129,6 +11189,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Configured threads and processes",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11184,7 +11245,7 @@
             "h": 10,
             "w": 8,
             "x": 0,
-            "y": 7280
+            "y": 55
           },
           "id": 86,
           "options": {
@@ -11237,6 +11298,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Dropped logs and log messages received by log-forwarding listeners",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11268,7 +11330,7 @@
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
-                  "mode": "normal"
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -11292,7 +11354,7 @@
             "h": 10,
             "w": 8,
             "x": 8,
-            "y": 7280
+            "y": 55
           },
           "id": 111,
           "options": {
@@ -11318,7 +11380,7 @@
               "editorMode": "code",
               "expr": "rate(haproxy_process_dropped_logs_total{instance=\"$host\"}[$__rate_interval])",
               "interval": "$interval",
-              "legendFormat": "Total number of dropped logs",
+              "legendFormat": "Dropped logs",
               "metric": "",
               "range": true,
               "refId": "A"
@@ -11331,7 +11393,7 @@
               "editorMode": "code",
               "expr": "rate(haproxy_process_recv_logs_total{instance=\"$host\"}[$__rate_interval])",
               "interval": "$interval",
-              "legendFormat": "Total number of log messages received by log-forwarding listeners",
+              "legendFormat": "Received log messages - by log-forwarding listeners",
               "metric": "",
               "range": true,
               "refId": "B"
@@ -11345,6 +11407,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Active peers and peers that have completed the connection step",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11400,7 +11463,7 @@
             "h": 10,
             "w": 8,
             "x": 16,
-            "y": 7280
+            "y": 55
           },
           "id": 110,
           "options": {
@@ -11453,6 +11516,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Tasks in the process, active and sleeping, and tasks waiting to run",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11502,13 +11566,33 @@
               },
               "unit": "short"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Total number of active tasks+tasklets in the current worker process"
+                },
+                "properties": [
+                  {
+                    "id": "custom.fillOpacity",
+                    "value": 0
+                  },
+                  {
+                    "id": "custom.lineStyle",
+                    "value": {
+                      "dash": [10, 4, 2, 4],
+                      "fill": "dash"
+                    }
+                  }
+                ]
+              }
+            ]
           },
           "gridPos": {
             "h": 10,
             "w": 8,
             "x": 0,
-            "y": 7290
+            "y": 65
           },
           "id": 251,
           "options": {
@@ -11561,6 +11645,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Percentage of time the process was idle (left axis) and whether it is stopping (right axis)",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11611,13 +11696,30 @@
               },
               "unit": "percent"
             },
-            "overrides": []
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Non zero means stopping in progress"
+                },
+                "properties": [
+                  {
+                    "id": "unit",
+                    "value": "bool_on_off"
+                  },
+                  {
+                    "id": "custom.axisPlacement",
+                    "value": "right"
+                  }
+                ]
+              }
+            ]
           },
           "gridPos": {
             "h": 10,
             "w": 8,
             "x": 8,
-            "y": 7290
+            "y": 65
           },
           "id": 108,
           "options": {
@@ -11670,6 +11772,7 @@
             "type": "prometheus",
             "uid": "${DS_PROMETHEUS}"
           },
+          "description": "Time since the worker process started, drops show restarts",
           "fieldConfig": {
             "defaults": {
               "color": {
@@ -11701,7 +11804,7 @@
                 "spanNulls": false,
                 "stacking": {
                   "group": "A",
-                  "mode": "normal"
+                  "mode": "none"
                 },
                 "thresholdsStyle": {
                   "mode": "off"
@@ -11725,7 +11828,7 @@
             "h": 10,
             "w": 8,
             "x": 16,
-            "y": 7290
+            "y": 65
           },
           "id": 218,
           "options": {
@@ -11767,6 +11870,383 @@
         "uid": "${DS_PROMETHEUS}",
         "type": "prometheus"
       }
+    },
+    {
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 35
+      },
+      "id": 271,
+      "panels": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "DNS queries sent, valid responses and server address updates, by resolver and nameserver",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [
+                {
+                  "options": {
+                    "0": {
+                      "index": 1,
+                      "text": "DOWN"
+                    },
+                    "1": {
+                      "index": 0,
+                      "text": "UP"
+                    }
+                  },
+                  "type": "value"
+                }
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 0,
+            "y": 36
+          },
+          "id": 272,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_sent{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Sent - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_valid{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Valid - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_update{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Address updates - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "C"
+            }
+          ],
+          "title": "Resolver - Queries",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "description": "DNS resolution failures by error type, by resolver and nameserver; the error types are mutually exclusive",
+          "fieldConfig": {
+            "defaults": {
+              "color": {
+                "mode": "palette-classic"
+              },
+              "custom": {
+                "axisBorderShow": false,
+                "axisCenteredZero": false,
+                "axisColorMode": "text",
+                "axisLabel": "",
+                "axisPlacement": "auto",
+                "barAlignment": 0,
+                "barWidthFactor": 0.6,
+                "drawStyle": "line",
+                "fillOpacity": 20,
+                "gradientMode": "none",
+                "hideFrom": {
+                  "legend": false,
+                  "tooltip": false,
+                  "viz": false
+                },
+                "insertNulls": false,
+                "lineInterpolation": "linear",
+                "lineWidth": 1,
+                "pointSize": 5,
+                "scaleDistribution": {
+                  "type": "linear"
+                },
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "normal"
+                },
+                "thresholdsStyle": {
+                  "mode": "off"
+                }
+              },
+              "links": [],
+              "mappings": [
+                {
+                  "options": {
+                    "0": {
+                      "index": 1,
+                      "text": "DOWN"
+                    },
+                    "1": {
+                      "index": 0,
+                      "text": "UP"
+                    }
+                  },
+                  "type": "value"
+                }
+              ],
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "green"
+                  }
+                ]
+              },
+              "unit": "ops"
+            },
+            "overrides": []
+          },
+          "gridPos": {
+            "h": 10,
+            "w": 12,
+            "x": 12,
+            "y": 36
+          },
+          "id": 273,
+          "options": {
+            "legend": {
+              "calcs": ["min", "mean", "max"],
+              "displayMode": "table",
+              "placement": "bottom",
+              "showLegend": true
+            },
+            "tooltip": {
+              "hideZeros": false,
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "pluginVersion": "11.6.1",
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_send_error{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Send error - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "A"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_nx{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "NXDOMAIN - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "B"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_refused{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Refused - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "C"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_any_err{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "No answer - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "D"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_cname_error{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "CNAME error - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "E"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_truncated{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Truncated - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "F"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_other{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Other - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "G"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_invalid{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Invalid - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "H"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_too_big{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Too big - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "I"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${DS_PROMETHEUS}"
+              },
+              "editorMode": "code",
+              "expr": "rate(haproxy_resolver_outdated{instance=\"$host\"}[$__rate_interval])",
+              "interval": "$interval",
+              "legendFormat": "Outdated - {{resolver}} / {{nameserver}}",
+              "metric": "",
+              "range": true,
+              "refId": "J"
+            }
+          ],
+          "title": "Resolver - Errors",
+          "type": "timeseries"
+        }
+      ],
+      "title": "Resolvers",
+      "type": "row"
     }
   ],
   "refresh": "1m",
@@ -11860,7 +12340,7 @@
         "name": "server",
         "options": [],
         "query": {
-          "query": "label_values(haproxy_server_status{instance=\"$host\"}, server)",
+          "query": "label_values(haproxy_server_status{instance=\"$host\",proxy=~\"$backend\"}, server)",
           "refId": "Prometheus-server-Variable-Query"
         },
         "refresh": 1,
@@ -11881,7 +12361,7 @@
         "name": "code",
         "options": [],
         "query": {
-          "query": "label_values(haproxy_server_http_responses_total{instance=\"$host\"}, code)",
+          "query": "label_values(haproxy_frontend_http_responses_total{instance=\"$host\"}, code)",
           "refId": "Prometheus-code-Variable-Query"
         },
         "refresh": 1,
@@ -11945,6 +12425,6 @@
   "timezone": "browser",
   "title": "HAProxy",
   "uid": "rEqu1u5ue",
-  "version": 28,
+  "version": 50,
   "weekStart": ""
 }
