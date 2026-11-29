@@ -7,6 +7,19 @@ A collection of Grafana dashboards backed by [Prometheus](https://prometheus.io/
 | Dashboard | Description |
 | --- | --- |
 | [HAProxy](prometheus/haproxy-2-full.json) | HAProxy metrics via the Prometheus exporter (HAProxy 2.x) |
+| [Loki / Bloom Build](prometheus/loki-bloom-build.json) | Grafana Loki bloom filter build metrics |
+| [Loki / Bloom Gateway](prometheus/loki-bloom-gateway.json) | Grafana Loki bloom gateway metrics |
+| [Loki / Chunks](prometheus/loki-chunks.json) | Grafana Loki chunk and ingester flush metrics |
+| [Loki / Deletion](prometheus/loki-deletion.json) | Grafana Loki log deletion request metrics |
+| [Loki / Logs](prometheus/loki-logs.json) | Grafana Loki component logs and runtime metrics |
+| [Loki / Object Store Thanos](prometheus/loki-thanos-object-storage.json) | Grafana Loki Thanos object store metrics |
+| [Loki / Operational](prometheus/loki-operational.json) | Grafana Loki operational overview |
+| [Loki / Reads](prometheus/loki-reads.json) | Grafana Loki reads path overview |
+| [Loki / Reads Resources](prometheus/loki-reads-resources.json) | Grafana Loki reads path resource usage |
+| [Loki / Recording Rules](prometheus/loki-mixin-recording-rules.json) | Grafana Loki Ruler recording rules and remote-write metrics |
+| [Loki / Retention](prometheus/loki-retention.json) | Grafana Loki retention and compaction metrics |
+| [Loki / Writes](prometheus/loki-writes.json) | Grafana Loki writes path overview |
+| [Loki / Writes Resources](prometheus/loki-writes-resources.json) | Grafana Loki writes path resource usage |
 | [Mimir / Alertmanager](prometheus/mimir-alertmanager.json) | Grafana Mimir Alertmanager overview |
 | [Mimir / Alertmanager Resources](prometheus/mimir-alertmanager-resources.json) | Grafana Mimir Alertmanager resource usage |
 | [Mimir / Compactor](prometheus/mimir-compactor.json) | Grafana Mimir Compactor overview |
@@ -69,6 +82,8 @@ prettier --write "prometheus/**/*.json"
 
 ## Resources
 
+* https://github.com/grafana/loki/tree/main/production/loki-mixin-compiled/dashboards
+* https://github.com/grafana/mimir/tree/main/operations/mimir-mixin-compiled-baremetal/dashboards
 * https://github.com/percona/grafana-dashboards
 * https://github.com/rfrail3/grafana-dashboards
 * https://github.com/oliver006/redis_exporter/blob/master/contrib/grafana_prometheus_redis_dashboard.json
