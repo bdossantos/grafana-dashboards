@@ -34,104 +34,6 @@
       "panels": [
         {
           "datasource": "$datasource",
-          "description": "### Queue duration\n<p>\nThe query-scheduler is an optional service that moves the internal queue from the query-frontend into a separate component.\nIf the query-scheduler is deployed, these panels will show \"No data.\"\n</p>\n\n",
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "line",
-                "fillOpacity": 10,
-                "lineWidth": 1,
-                "pointSize": 5,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                }
-              },
-              "min": 0,
-              "thresholds": {
-                "mode": "absolute",
-                "steps": []
-              },
-              "unit": "s"
-            },
-            "overrides": []
-          },
-          "id": 1,
-          "links": [],
-          "nullPointMode": "null as zero",
-          "options": {
-            "legend": {
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "none"
-            }
-          },
-          "span": 3,
-          "targets": [
-            {
-              "expr": "(histogram_quantile(0.99, sum (rate(cortex_query_frontend_queue_duration_seconds{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
-              "format": "time_series",
-              "legendFormat": "99th percentile",
-              "refId": "A"
-            },
-            {
-              "expr": "(histogram_quantile(0.99, sum by (le) (rate(cortex_query_frontend_queue_duration_seconds_bucket{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
-              "format": "time_series",
-              "legendFormat": "99th percentile",
-              "refId": "A_classic"
-            },
-            {
-              "expr": "(histogram_quantile(0.50, sum (rate(cortex_query_frontend_queue_duration_seconds{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
-              "format": "time_series",
-              "legendFormat": "50th percentile",
-              "refId": "B"
-            },
-            {
-              "expr": "(histogram_quantile(0.50, sum by (le) (rate(cortex_query_frontend_queue_duration_seconds_bucket{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
-              "format": "time_series",
-              "legendFormat": "50th percentile",
-              "refId": "B_classic"
-            },
-            {
-              "expr": "(sum(histogram_sum(rate(cortex_query_frontend_queue_duration_seconds{$read_path_matcher}[$__rate_interval]))) /\nsum(histogram_count(rate(cortex_query_frontend_queue_duration_seconds{$read_path_matcher}[$__rate_interval])))\n) and on() (vector($latency_metrics) == -1)",
-              "format": "time_series",
-              "legendFormat": "Average",
-              "refId": "C"
-            },
-            {
-              "expr": "(sum(rate(cortex_query_frontend_queue_duration_seconds_sum{$read_path_matcher}[$__rate_interval])) /\nsum(rate(cortex_query_frontend_queue_duration_seconds_count{$read_path_matcher}[$__rate_interval]))\n) and on() (vector($latency_metrics) == 1)",
-              "format": "time_series",
-              "legendFormat": "Average",
-              "refId": "C_classic"
-            }
-          ],
-          "title": "Queue duration",
-          "type": "timeseries",
-          "yaxes": [
-            {
-              "format": "ms",
-              "label": null,
-              "logBase": 1,
-              "max": null,
-              "min": 0,
-              "show": true
-            },
-            {
-              "format": "short",
-              "label": null,
-              "logBase": 1,
-              "max": null,
-              "min": null,
-              "show": false
-            }
-          ]
-        },
-        {
-          "datasource": "$datasource",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -155,7 +57,7 @@
             },
             "overrides": []
           },
-          "id": 2,
+          "id": 1,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -167,7 +69,7 @@
               "sort": "none"
             }
           },
-          "span": 3,
+          "span": 6,
           "targets": [
             {
               "expr": "(histogram_quantile(0.99, sum (rate(cortex_query_frontend_retries{$read_path_matcher}[$__rate_interval]))) * 1) and on() (vector($latency_metrics) == -1)",
@@ -229,7 +131,7 @@
         },
         {
           "datasource": "$datasource",
-          "description": "### Queue length\n<p>\nThe query-scheduler is an optional service that moves the internal queue from the query-frontend into a separate component.\nIf the query-scheduler is deployed, these panels will show \"No data.\"\n</p>\n\n",
+          "description": "### Requests not enqueued\nRequests that the query-frontend did not enqueue to a query-scheduler, by outcome.\nThe cancelled outcome counts requests whose context ended before a query-scheduler accepted them, for example when no query-scheduler is live.\n\n",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -249,11 +151,11 @@
                 "mode": "absolute",
                 "steps": []
               },
-              "unit": "short"
+              "unit": "reqps"
             },
             "overrides": []
           },
-          "id": 3,
+          "id": 2,
           "links": [],
           "options": {
             "legend": {
@@ -261,69 +163,19 @@
             },
             "tooltip": {
               "mode": "multi",
-              "sort": "desc"
+              "sort": "none"
             }
           },
-          "span": 3,
+          "span": 6,
           "targets": [
             {
-              "expr": "sum by(instance) (cortex_query_frontend_queue_length{$read_path_matcher})",
+              "expr": "sum by(outcome) (rate(cortex_query_frontend_enqueue_requests_total{$read_path_matcher, outcome!=\"enqueued\"}[$__rate_interval]))",
               "format": "time_series",
-              "legendFormat": "{{instance}}",
+              "legendFormat": "{{outcome}}",
               "legendLink": null
             }
           ],
-          "title": "Queue length (per instance)",
-          "type": "timeseries"
-        },
-        {
-          "datasource": "$datasource",
-          "description": "### Queue length\n<p>\nThe query-scheduler is an optional service that moves the internal queue from the query-frontend into a separate component.\nIf the query-scheduler is deployed, these panels will show \"No data.\"\n</p>\n\n",
-          "fieldConfig": {
-            "defaults": {
-              "custom": {
-                "drawStyle": "line",
-                "fillOpacity": 1,
-                "lineWidth": 1,
-                "pointSize": 5,
-                "showPoints": "never",
-                "spanNulls": false,
-                "stacking": {
-                  "group": "A",
-                  "mode": "none"
-                }
-              },
-              "min": 0,
-              "noValue": "0",
-              "thresholds": {
-                "mode": "absolute",
-                "steps": []
-              },
-              "unit": "short"
-            },
-            "overrides": []
-          },
-          "id": 4,
-          "links": [],
-          "options": {
-            "legend": {
-              "showLegend": true
-            },
-            "tooltip": {
-              "mode": "multi",
-              "sort": "desc"
-            }
-          },
-          "span": 3,
-          "targets": [
-            {
-              "expr": "sum by(user) (cortex_query_frontend_queue_length{$read_path_matcher}) > 0",
-              "format": "time_series",
-              "legendFormat": "{{user}}",
-              "legendLink": null
-            }
-          ],
-          "title": "Queue length (per user)",
+          "title": "Requests not enqueued",
           "type": "timeseries"
         }
       ],
@@ -340,7 +192,6 @@
       "panels": [
         {
           "datasource": "$datasource",
-          "description": "### Queue duration\n<p>\n  The query-scheduler is an optional service that moves the internal queue from the query-frontend into a separate component.\n  If the query-scheduler is not deployed, these panels will show \"No data.\"\n</p>\n\n",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -364,7 +215,7 @@
             },
             "overrides": []
           },
-          "id": 5,
+          "id": 3,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -376,7 +227,7 @@
               "sort": "none"
             }
           },
-          "span": 4,
+          "span": 3,
           "targets": [
             {
               "expr": "(histogram_quantile(0.99, sum (rate(cortex_query_scheduler_queue_duration_seconds{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
@@ -438,7 +289,6 @@
         },
         {
           "datasource": "$datasource",
-          "description": "### Queue length\n<p>\n  The query-scheduler is an optional service that moves the internal queue from the query-frontend into a separate component.\n  If the query-scheduler is not deployed, these panels will show \"No data.\"\n</p>\n\n",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -462,7 +312,7 @@
             },
             "overrides": []
           },
-          "id": 6,
+          "id": 4,
           "links": [],
           "options": {
             "legend": {
@@ -473,7 +323,7 @@
               "sort": "desc"
             }
           },
-          "span": 4,
+          "span": 3,
           "targets": [
             {
               "expr": "sum by(instance) (cortex_query_scheduler_queue_length{$read_path_matcher})",
@@ -487,7 +337,6 @@
         },
         {
           "datasource": "$datasource",
-          "description": "### Queue length\n<p>\n  The query-scheduler is an optional service that moves the internal queue from the query-frontend into a separate component.\n  If the query-scheduler is not deployed, these panels will show \"No data.\"\n</p>\n\n",
           "fieldConfig": {
             "defaults": {
               "custom": {
@@ -512,7 +361,7 @@
             },
             "overrides": []
           },
-          "id": 7,
+          "id": 5,
           "links": [],
           "options": {
             "legend": {
@@ -523,7 +372,7 @@
               "sort": "desc"
             }
           },
-          "span": 4,
+          "span": 3,
           "targets": [
             {
               "expr": "sum by(user) (cortex_query_scheduler_queue_length{$read_path_matcher}) > 0",
@@ -533,6 +382,67 @@
             }
           ],
           "title": "Queue length (per user)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": "$datasource",
+          "description": "### Cancelled and failed requests\nRequests that were cancelled in the query-scheduler queue or on a querier, and requests that failed on a querier.\nQuerier failures that the query-scheduler could not report to the query-frontend show as \"Error not delivered\".\nThe panel leaves out an error forward with the frontend_not_waiting outcome, because no query-frontend waited for it.\n\n",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 1,
+                "lineWidth": 1,
+                "pointSize": 5,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": []
+              },
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "id": 6,
+          "links": [],
+          "options": {
+            "legend": {
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "span": 3,
+          "targets": [
+            {
+              "expr": "sum by(stage, reason) (rate(cortex_query_scheduler_cancelled_requests_total{$read_path_matcher}[$__rate_interval]))",
+              "format": "time_series",
+              "legendFormat": "Cancelled ({{stage}}): {{reason}}",
+              "legendLink": null
+            },
+            {
+              "expr": "sum(rate(cortex_query_scheduler_querier_request_failures_total{$read_path_matcher}[$__rate_interval]))",
+              "format": "time_series",
+              "legendFormat": "Failed (dispatched)",
+              "legendLink": null
+            },
+            {
+              "expr": "sum by(outcome) (rate(cortex_query_scheduler_frontend_error_forwards_total{$read_path_matcher, outcome!~\"success|frontend_not_waiting\"}[$__rate_interval]))",
+              "format": "time_series",
+              "legendFormat": "Error not delivered: {{outcome}}",
+              "legendLink": null
+            }
+          ],
+          "title": "Cancelled and failed requests",
           "type": "timeseries"
         }
       ],
@@ -573,7 +483,7 @@
             },
             "overrides": []
           },
-          "id": 8,
+          "id": 7,
           "links": [],
           "options": {
             "legend": {
@@ -587,13 +497,13 @@
           "span": 4,
           "targets": [
             {
-              "expr": "(sum(rate(cortex_frontend_split_queries_total{$read_path_matcher}[$__rate_interval])) / sum (rate(cortex_frontend_query_range_duration_seconds_count{$read_path_matcher, method=\"split_by_interval_and_results_cache\"}[$__rate_interval]))) and on() (vector($latency_metrics) == 1)",
+              "expr": "(sum(rate(cortex_frontend_split_queries_total{$read_path_matcher}[$__rate_interval]))\n/\n(\n  (sum (rate(cortex_frontend_query_range_duration_seconds_count{$read_path_matcher, method=\"split_by_interval_and_results_cache\"}[$__rate_interval])) or vector(0)) # Emitted when running splitting and caching in query-frontend middleware.\n  +\n  (sum(rate(cortex_frontend_split_requests_total{$read_path_matcher}[$__rate_interval])) or vector(0)) # Emitted when running splitting and caching inside MQE.\n)\n) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "splitting rate",
               "legendLink": null
             },
             {
-              "expr": "(sum(rate(cortex_frontend_split_queries_total{$read_path_matcher}[$__rate_interval])) / sum (histogram_count(rate(cortex_frontend_query_range_duration_seconds{$read_path_matcher, method=\"split_by_interval_and_results_cache\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "expr": "(sum(rate(cortex_frontend_split_queries_total{$read_path_matcher}[$__rate_interval]))\n/\n(\n  (sum (histogram_count(rate(cortex_frontend_query_range_duration_seconds{$read_path_matcher, method=\"split_by_interval_and_results_cache\"}[$__rate_interval]))) or vector(0)) # Emitted when running splitting and caching in query-frontend middleware.\n  +\n  (sum(rate(cortex_frontend_split_requests_total{$read_path_matcher}[$__rate_interval])) or vector(0)) # Emitted when running splitting and caching inside MQE.\n)\n) and on() (vector($latency_metrics) == -1)",
               "format": "time_series",
               "legendFormat": "splitting rate",
               "legendLink": null
@@ -628,7 +538,7 @@
             },
             "overrides": []
           },
-          "id": 9,
+          "id": 8,
           "links": [],
           "options": {
             "legend": {
@@ -678,7 +588,7 @@
             },
             "overrides": []
           },
-          "id": 10,
+          "id": 9,
           "links": [],
           "options": {
             "legend": {
@@ -740,7 +650,7 @@
             },
             "overrides": []
           },
-          "id": 11,
+          "id": 10,
           "links": [],
           "options": {
             "legend": {
@@ -751,7 +661,7 @@
               "sort": "none"
             }
           },
-          "span": 6,
+          "span": 4,
           "targets": [
             {
               "expr": "sum(rate(cortex_frontend_query_sharding_rewrites_succeeded_total{$read_path_matcher}[$__rate_interval])) /\nsum(rate(cortex_frontend_query_sharding_rewrites_attempted_total{$read_path_matcher}[$__rate_interval]))\n",
@@ -789,7 +699,7 @@
             },
             "overrides": []
           },
-          "id": 12,
+          "id": 11,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -801,7 +711,7 @@
               "sort": "none"
             }
           },
-          "span": 6,
+          "span": 4,
           "targets": [
             {
               "expr": "(histogram_quantile(0.99, sum (rate(cortex_frontend_sharded_queries_per_query{$read_path_matcher}[$__rate_interval]))) * 1) and on() (vector($latency_metrics) == -1)",
@@ -860,6 +770,55 @@
               "show": false
             }
           ]
+        },
+        {
+          "datasource": "$datasource",
+          "description": "### Sharded queries / sec\nHow many sharded sub-queries are created per second, by the zone in the job name.\nOnly query-frontend and ruler-query-frontend jobs with the default names, optionally per zone, and monolithic deployments are included.\nQuery-frontends with a custom suffix or a renamed job aren't shown.\nJobs without a zone are shown as no-zone.\n\n",
+          "fieldConfig": {
+            "defaults": {
+              "custom": {
+                "drawStyle": "line",
+                "fillOpacity": 1,
+                "lineWidth": 1,
+                "pointSize": 5,
+                "showPoints": "never",
+                "spanNulls": false,
+                "stacking": {
+                  "group": "A",
+                  "mode": "none"
+                }
+              },
+              "min": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": []
+              },
+              "unit": "reqps"
+            },
+            "overrides": []
+          },
+          "id": 12,
+          "links": [],
+          "options": {
+            "legend": {
+              "showLegend": true
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "none"
+            }
+          },
+          "span": 4,
+          "targets": [
+            {
+              "expr": "sum by (zone) (\n  label_replace(\n    label_replace(\n      rate(cortex_frontend_sharded_queries_total{$read_path_matcher, cluster=~\"$cluster\", job=~\"($namespace)/(((ruler-)?query-frontend(-zone-.+)?|cortex|mimir))\"}[$__rate_interval]),\n      \"zone\", \"$1\", \"job\", \".*-(zone-.+)\"\n    ),\n    \"zone\", \"no-zone\", \"zone\", \"^$\"\n  )\n)\n",
+              "format": "time_series",
+              "legendFormat": "{{zone}}",
+              "legendLink": null
+            }
+          ],
+          "title": "Sharded queries / sec",
+          "type": "timeseries"
         }
       ],
       "repeat": null,
@@ -1154,25 +1113,49 @@
           "span": 4,
           "targets": [
             {
-              "expr": "histogram_avg(sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))",
+              "expr": "(sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_sum{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])) /\nsum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_count{component=\"query-frontend\", $read_path_matcher}[$__rate_interval]))\n) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "avg",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.99, sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))",
+              "expr": "(sum(histogram_sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"query-frontend\", $read_path_matcher}[$__rate_interval]))) /\nsum(histogram_count(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))\n) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "avg",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.99, sum by (le) (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_bucket{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.999, sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.99, sum (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.999, sum by (le) (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_bucket{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99.9th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(1.0, sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.999, sum (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99.9th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum by (le) (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_bucket{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
+              "format": "time_series",
+              "legendFormat": "100th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"query-frontend\", $read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
               "format": "time_series",
               "legendFormat": "100th percentile",
               "legendLink": null
@@ -1319,25 +1302,49 @@
           "span": 6,
           "targets": [
             {
-              "expr": "histogram_avg(sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{$read_path_matcher}[$__rate_interval])))",
+              "expr": "(sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_sum{$read_path_matcher}[$__rate_interval])) /\nsum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_count{$read_path_matcher}[$__rate_interval]))\n) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "avg",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.99, sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{$read_path_matcher}[$__rate_interval])))",
+              "expr": "(sum(histogram_sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{$read_path_matcher}[$__rate_interval]))) /\nsum(histogram_count(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{$read_path_matcher}[$__rate_interval])))\n) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "avg",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.99, sum by (le) (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_bucket{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.999, sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{$read_path_matcher}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.99, sum (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.999, sum by (le) (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_bucket{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99.9th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(1.0, sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{$read_path_matcher}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.999, sum (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99.9th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum by (le) (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_bucket{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
+              "format": "time_series",
+              "legendFormat": "100th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{$read_path_matcher}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
               "format": "time_series",
               "legendFormat": "100th percentile",
               "legendLink": null
@@ -1459,6 +1466,461 @@
       "titleSize": "h6"
     },
     {
+      "collapse": true,
+      "height": "250px",
+      "panels": [
+        {
+          "aliasColors": {},
+          "bars": false,
+          "dashLength": 10,
+          "dashes": false,
+          "datasource": "$datasource",
+          "description": "### Blocked and limited queries by tenant\nRate of queries rejected per tenant because they matched a blocked_queries or limited_queries rule.\n\n",
+          "fieldConfig": {
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Time"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Time"
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "rate"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 3
+                  },
+                  {
+                    "id": "unit",
+                    "value": "reqps"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "reason"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "reason"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "user"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "user"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "fill": 1,
+          "id": 22,
+          "legend": {
+            "avg": false,
+            "current": false,
+            "max": false,
+            "min": false,
+            "show": true,
+            "total": false,
+            "values": false
+          },
+          "lines": true,
+          "linewidth": 1,
+          "links": [],
+          "nullPointMode": "null as zero",
+          "percentage": false,
+          "pointradius": 5,
+          "points": false,
+          "renderer": "flot",
+          "seriesOverrides": [],
+          "sort": {
+            "col": 3,
+            "desc": true
+          },
+          "spaceLength": 10,
+          "span": 4,
+          "stack": false,
+          "steppedLine": false,
+          "targets": [
+            {
+              "expr": "sum by (user, reason) (rate(cortex_query_frontend_rejected_queries_total{$read_path_matcher, reason=~\"blocked|limited\"}[$__rate_interval]))",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "A"
+            }
+          ],
+          "thresholds": [],
+          "timeFrom": null,
+          "timeShift": null,
+          "title": "Blocked and limited queries by tenant",
+          "tooltip": {
+            "shared": false,
+            "sort": 0,
+            "value_type": "individual"
+          },
+          "transform": "table",
+          "type": "table",
+          "xaxis": {
+            "buckets": null,
+            "mode": "time",
+            "name": null,
+            "show": true,
+            "values": []
+          },
+          "yaxes": [
+            {
+              "format": "short",
+              "label": null,
+              "logBase": 1,
+              "max": null,
+              "min": 0,
+              "show": true
+            },
+            {
+              "format": "short",
+              "label": null,
+              "logBase": 1,
+              "max": null,
+              "min": null,
+              "show": false
+            }
+          ]
+        },
+        {
+          "aliasColors": {},
+          "bars": false,
+          "dashLength": 10,
+          "dashes": false,
+          "datasource": "$datasource",
+          "description": "### Expired blocked-query rules by tenant\nNumber of blocked_queries rules per tenant, keyed by id (rules without an id are grouped together), whose\nexpires_at has passed. This is informational only: an expired rule keeps being enforced until it is\nexplicitly removed from the tenant's configuration.\n\n",
+          "fieldConfig": {
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Time"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Time"
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "expired rules"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "user"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "user"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "fill": 1,
+          "id": 23,
+          "legend": {
+            "avg": false,
+            "current": false,
+            "max": false,
+            "min": false,
+            "show": true,
+            "total": false,
+            "values": false
+          },
+          "lines": true,
+          "linewidth": 1,
+          "links": [],
+          "nullPointMode": "null as zero",
+          "percentage": false,
+          "pointradius": 5,
+          "points": false,
+          "renderer": "flot",
+          "seriesOverrides": [],
+          "sort": {
+            "col": 2,
+            "desc": true
+          },
+          "spaceLength": 10,
+          "span": 4,
+          "stack": false,
+          "steppedLine": false,
+          "targets": [
+            {
+              "expr": "count by (user) (max by (user, id) (cortex_blocked_query_rule_expires_at{cluster=~\"$cluster\", job=~\"($namespace)/((overrides-exporter))\"}) < time())",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "A"
+            }
+          ],
+          "thresholds": [],
+          "timeFrom": null,
+          "timeShift": null,
+          "title": "Expired blocked-query rules by tenant",
+          "tooltip": {
+            "shared": false,
+            "sort": 0,
+            "value_type": "individual"
+          },
+          "transform": "table",
+          "type": "table",
+          "xaxis": {
+            "buckets": null,
+            "mode": "time",
+            "name": null,
+            "show": true,
+            "values": []
+          },
+          "yaxes": [
+            {
+              "format": "short",
+              "label": null,
+              "logBase": 1,
+              "max": null,
+              "min": 0,
+              "show": true
+            },
+            {
+              "format": "short",
+              "label": null,
+              "logBase": 1,
+              "max": null,
+              "min": null,
+              "show": false
+            }
+          ]
+        },
+        {
+          "aliasColors": {},
+          "bars": false,
+          "dashLength": 10,
+          "dashes": false,
+          "datasource": "$datasource",
+          "description": "### Expired limited-query rules by tenant\nNumber of limited_queries rules per tenant, keyed by id (rules without an id are grouped together), whose\nexpires_at has passed. This is informational only: an expired rule keeps being enforced until it is\nexplicitly removed from the tenant's configuration.\n\n",
+          "fieldConfig": {
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Time"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "Time"
+                  },
+                  {
+                    "id": "custom.hidden",
+                    "value": true
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "Value"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "expired rules"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 0
+                  },
+                  {
+                    "id": "unit",
+                    "value": "short"
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byName",
+                  "options": "user"
+                },
+                "properties": [
+                  {
+                    "id": "displayName",
+                    "value": "user"
+                  },
+                  {
+                    "id": "decimals",
+                    "value": 2
+                  },
+                  {
+                    "id": "unit",
+                    "value": "string"
+                  }
+                ]
+              }
+            ]
+          },
+          "fill": 1,
+          "id": 24,
+          "legend": {
+            "avg": false,
+            "current": false,
+            "max": false,
+            "min": false,
+            "show": true,
+            "total": false,
+            "values": false
+          },
+          "lines": true,
+          "linewidth": 1,
+          "links": [],
+          "nullPointMode": "null as zero",
+          "percentage": false,
+          "pointradius": 5,
+          "points": false,
+          "renderer": "flot",
+          "seriesOverrides": [],
+          "sort": {
+            "col": 2,
+            "desc": true
+          },
+          "spaceLength": 10,
+          "span": 4,
+          "stack": false,
+          "steppedLine": false,
+          "targets": [
+            {
+              "expr": "count by (user) (max by (user, id) (cortex_limited_query_rule_expires_at{cluster=~\"$cluster\", job=~\"($namespace)/((overrides-exporter))\"}) < time())",
+              "format": "table",
+              "instant": true,
+              "legendFormat": "",
+              "refId": "A"
+            }
+          ],
+          "thresholds": [],
+          "timeFrom": null,
+          "timeShift": null,
+          "title": "Expired limited-query rules by tenant",
+          "tooltip": {
+            "shared": false,
+            "sort": 0,
+            "value_type": "individual"
+          },
+          "transform": "table",
+          "type": "table",
+          "xaxis": {
+            "buckets": null,
+            "mode": "time",
+            "name": null,
+            "show": true,
+            "values": []
+          },
+          "yaxes": [
+            {
+              "format": "short",
+              "label": null,
+              "logBase": 1,
+              "max": null,
+              "min": 0,
+              "show": true
+            },
+            {
+              "format": "short",
+              "label": null,
+              "logBase": 1,
+              "max": null,
+              "min": null,
+              "show": false
+            }
+          ]
+        }
+      ],
+      "repeat": null,
+      "repeatIteration": null,
+      "repeatRowId": null,
+      "showTitle": true,
+      "title": "Query blocking and rate limiting",
+      "titleSize": "h6"
+    },
+    {
       "collapse": false,
       "height": "250px",
       "panels": [
@@ -1487,7 +1949,7 @@
             },
             "overrides": []
           },
-          "id": 22,
+          "id": 25,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -1566,7 +2028,7 @@
             },
             "overrides": []
           },
-          "id": 23,
+          "id": 26,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -1645,7 +2107,7 @@
             },
             "overrides": []
           },
-          "id": 24,
+          "id": 27,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -1768,7 +2230,7 @@
               }
             ]
           },
-          "id": 25,
+          "id": 28,
           "links": [],
           "options": {
             "legend": {
@@ -1855,7 +2317,7 @@
               }
             ]
           },
-          "id": 26,
+          "id": 29,
           "links": [],
           "options": {
             "legend": {
@@ -1869,25 +2331,25 @@
           "span": 4,
           "targets": [
             {
-              "expr": "(\n  sum(rate(cortex_ingest_storage_strong_consistency_requests_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n  -\n  sum(rate(cortex_ingest_storage_strong_consistency_failures_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n)\n / (sum (rate(cortex_request_duration_seconds_count{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\",route=~\"/cortex.Ingester/(QueryStream|QueryExemplars|LabelValues|LabelNames|UserStats|AllUserStats|MetricsForLabelMatchers|MetricsMetadata|LabelNamesAndValues|LabelValuesCardinality|ActiveSeries)\"}[$__rate_interval]))) and on() (vector($latency_metrics) == 1)",
+              "expr": "(\n  sum(rate(cortex_ingest_storage_strong_consistency_requests_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n  -\n  sum(rate(cortex_ingest_storage_strong_consistency_failures_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n)\n / (sum (rate(cortex_request_duration_seconds_count{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\",route=~\"/cortex.Ingester/(QueryStream|QueryExemplars|LabelValues|LabelNames|UserStats|AllUserStats|MetricsForLabelMatchers|MetricsMetadata|LabelNamesAndValues|LabelValuesCardinality|ActiveSeries|SearchLabelNames|SearchLabelValues|SearchMetricsMetadata)\"}[$__rate_interval]))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "successful",
               "legendLink": null
             },
             {
-              "expr": "(\n  sum(rate(cortex_ingest_storage_strong_consistency_requests_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n  -\n  sum(rate(cortex_ingest_storage_strong_consistency_failures_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n)\n / (sum (histogram_count(rate(cortex_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\",route=~\"/cortex.Ingester/(QueryStream|QueryExemplars|LabelValues|LabelNames|UserStats|AllUserStats|MetricsForLabelMatchers|MetricsMetadata|LabelNamesAndValues|LabelValuesCardinality|ActiveSeries)\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "expr": "(\n  sum(rate(cortex_ingest_storage_strong_consistency_requests_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n  -\n  sum(rate(cortex_ingest_storage_strong_consistency_failures_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n)\n / (sum (histogram_count(rate(cortex_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\",route=~\"/cortex.Ingester/(QueryStream|QueryExemplars|LabelValues|LabelNames|UserStats|AllUserStats|MetricsForLabelMatchers|MetricsMetadata|LabelNamesAndValues|LabelValuesCardinality|ActiveSeries|SearchLabelNames|SearchLabelValues|SearchMetricsMetadata)\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
               "format": "time_series",
               "legendFormat": "successful",
               "legendLink": null
             },
             {
-              "expr": "sum(rate(cortex_ingest_storage_strong_consistency_failures_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n / (sum (rate(cortex_request_duration_seconds_count{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\",route=~\"/cortex.Ingester/(QueryStream|QueryExemplars|LabelValues|LabelNames|UserStats|AllUserStats|MetricsForLabelMatchers|MetricsMetadata|LabelNamesAndValues|LabelValuesCardinality|ActiveSeries)\"}[$__rate_interval]))) and on() (vector($latency_metrics) == 1)",
+              "expr": "sum(rate(cortex_ingest_storage_strong_consistency_failures_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n / (sum (rate(cortex_request_duration_seconds_count{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\",route=~\"/cortex.Ingester/(QueryStream|QueryExemplars|LabelValues|LabelNames|UserStats|AllUserStats|MetricsForLabelMatchers|MetricsMetadata|LabelNamesAndValues|LabelValuesCardinality|ActiveSeries|SearchLabelNames|SearchLabelValues|SearchMetricsMetadata)\"}[$__rate_interval]))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "failed",
               "legendLink": null
             },
             {
-              "expr": "sum(rate(cortex_ingest_storage_strong_consistency_failures_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n / (sum (histogram_count(rate(cortex_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\",route=~\"/cortex.Ingester/(QueryStream|QueryExemplars|LabelValues|LabelNames|UserStats|AllUserStats|MetricsForLabelMatchers|MetricsMetadata|LabelNamesAndValues|LabelValuesCardinality|ActiveSeries)\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "expr": "sum(rate(cortex_ingest_storage_strong_consistency_failures_total{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n / (sum (histogram_count(rate(cortex_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\",route=~\"/cortex.Ingester/(QueryStream|QueryExemplars|LabelValues|LabelNames|UserStats|AllUserStats|MetricsForLabelMatchers|MetricsMetadata|LabelNamesAndValues|LabelValuesCardinality|ActiveSeries|SearchLabelNames|SearchLabelValues|SearchMetricsMetadata)\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
               "format": "time_series",
               "legendFormat": "failed",
               "legendLink": null
@@ -1922,7 +2384,7 @@
             },
             "overrides": []
           },
-          "id": 27,
+          "id": 30,
           "links": [],
           "options": {
             "legend": {
@@ -1936,25 +2398,49 @@
           "span": 4,
           "targets": [
             {
-              "expr": "histogram_avg(sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))",
+              "expr": "(sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_sum{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])) /\nsum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_count{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "avg",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.99, sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))",
+              "expr": "(sum(histogram_sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))) /\nsum(histogram_count(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))\n) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "avg",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.99, sum by (le) (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_bucket{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.999, sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.99, sum (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.999, sum by (le) (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_bucket{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99.9th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(1.0, sum(rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.999, sum (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99.9th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum by (le) (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds_bucket{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
+              "format": "time_series",
+              "legendFormat": "100th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum (rate(cortex_ingest_storage_strong_consistency_wait_duration_seconds{component=\"partition-reader\", cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
               "format": "time_series",
               "legendFormat": "100th percentile",
               "legendLink": null
@@ -2032,7 +2518,7 @@
               }
             ]
           },
-          "id": 28,
+          "id": 31,
           "links": [],
           "options": {
             "legend": {
@@ -2087,7 +2573,7 @@
             },
             "overrides": []
           },
-          "id": 29,
+          "id": 32,
           "links": [],
           "options": {
             "legend": {
@@ -2101,25 +2587,49 @@
           "span": 4,
           "targets": [
             {
-              "expr": "histogram_avg(sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))",
+              "expr": "(sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_sum{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])) /\nsum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_count{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))\n) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "avg",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.99, sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))",
+              "expr": "(sum(histogram_sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval]))) /\nsum(histogram_count(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))\n) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "avg",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.99, sum by (le) (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_bucket{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.999, sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.99, sum (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.999, sum by (le) (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_bucket{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99.9th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(1.0, sum(rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.999, sum (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99.9th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum by (le) (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds_bucket{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
+              "format": "time_series",
+              "legendFormat": "100th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum (rate(cortex_ingest_storage_reader_last_produced_offset_request_duration_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
               "format": "time_series",
               "legendFormat": "100th percentile",
               "legendLink": null
@@ -2154,7 +2664,7 @@
             },
             "overrides": []
           },
-          "id": 30,
+          "id": 33,
           "links": [],
           "options": {
             "legend": {
@@ -2168,25 +2678,49 @@
           "span": 4,
           "targets": [
             {
-              "expr": "histogram_avg(sum(rate(cortex_ingest_storage_reader_receive_delay_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))",
+              "expr": "(sum(rate(cortex_ingest_storage_reader_receive_delay_seconds_sum{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])) /\nsum(rate(cortex_ingest_storage_reader_receive_delay_seconds_count{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval]))\n) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "avg",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.99, sum(rate(cortex_ingest_storage_reader_receive_delay_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))",
+              "expr": "(sum(histogram_sum(rate(cortex_ingest_storage_reader_receive_delay_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval]))) /\nsum(histogram_count(rate(cortex_ingest_storage_reader_receive_delay_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))\n) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "avg",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.99, sum by (le) (rate(cortex_ingest_storage_reader_receive_delay_seconds_bucket{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(0.999, sum(rate(cortex_ingest_storage_reader_receive_delay_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.99, sum (rate(cortex_ingest_storage_reader_receive_delay_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(0.999, sum by (le) (rate(cortex_ingest_storage_reader_receive_delay_seconds_bucket{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
               "format": "time_series",
               "legendFormat": "99.9th percentile",
               "legendLink": null
             },
             {
-              "expr": "histogram_quantile(1.0, sum(rate(cortex_ingest_storage_reader_receive_delay_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))",
+              "expr": "(histogram_quantile(0.999, sum (rate(cortex_ingest_storage_reader_receive_delay_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
+              "format": "time_series",
+              "legendFormat": "99.9th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum by (le) (rate(cortex_ingest_storage_reader_receive_delay_seconds_bucket{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))) and on() (vector($latency_metrics) == 1)",
+              "format": "time_series",
+              "legendFormat": "100th percentile",
+              "legendLink": null
+            },
+            {
+              "expr": "(histogram_quantile(1.0, sum (rate(cortex_ingest_storage_reader_receive_delay_seconds{cluster=~\"$cluster\", job=~\"($namespace)/((ingester.*|cortex|mimir))\", phase=\"running\"}[$__rate_interval])))) and on() (vector($latency_metrics) == -1)",
               "format": "time_series",
               "legendFormat": "100th percentile",
               "legendLink": null
@@ -2232,7 +2766,7 @@
             },
             "overrides": []
           },
-          "id": 31,
+          "id": 34,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -2329,7 +2863,7 @@
             },
             "overrides": []
           },
-          "id": 32,
+          "id": 35,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -2444,7 +2978,7 @@
               }
             ]
           },
-          "id": 33,
+          "id": 36,
           "links": [],
           "options": {
             "legend": {
@@ -2506,7 +3040,7 @@
             },
             "overrides": []
           },
-          "id": 34,
+          "id": 37,
           "links": [],
           "options": {
             "legend": {
@@ -2538,7 +3072,7 @@
         {
           "datasource": "$datasource",
           "description": "### Estimated per-query memory consumption\nThe esimated memory consumption of all queries evaluated by queriers. Only applicable if the Mimir query engine (MQE) is enabled and the query was evaluated with MQE.\n\n",
-          "id": 35,
+          "id": 38,
           "options": {
             "calculate": true,
             "calculation": {
@@ -2604,7 +3138,7 @@
             },
             "overrides": []
           },
-          "id": 36,
+          "id": 39,
           "links": [],
           "options": {
             "legend": {
@@ -2664,7 +3198,7 @@
             },
             "overrides": []
           },
-          "id": 37,
+          "id": 40,
           "links": [],
           "options": {
             "legend": {
@@ -2755,7 +3289,7 @@
               }
             ]
           },
-          "id": 38,
+          "id": 41,
           "links": [],
           "options": {
             "legend": {
@@ -2809,7 +3343,7 @@
             },
             "overrides": []
           },
-          "id": 39,
+          "id": 42,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -2919,7 +3453,7 @@
             },
             "overrides": []
           },
-          "id": 40,
+          "id": 43,
           "links": [],
           "options": {
             "legend": {
@@ -2973,7 +3507,7 @@
             },
             "overrides": []
           },
-          "id": 41,
+          "id": 44,
           "links": [],
           "options": {
             "legend": {
@@ -3021,7 +3555,7 @@
             },
             "overrides": []
           },
-          "id": 42,
+          "id": 45,
           "links": [],
           "options": {
             "legend": {
@@ -3081,7 +3615,7 @@
             },
             "overrides": []
           },
-          "id": 43,
+          "id": 46,
           "links": [],
           "options": {
             "legend": {
@@ -3135,7 +3669,7 @@
             },
             "overrides": []
           },
-          "id": 44,
+          "id": 47,
           "links": [],
           "options": {
             "legend": {
@@ -3191,7 +3725,7 @@
             },
             "overrides": []
           },
-          "id": 45,
+          "id": 48,
           "links": [],
           "options": {
             "legend": {
@@ -3258,7 +3792,7 @@
             },
             "overrides": []
           },
-          "id": 46,
+          "id": 49,
           "links": [],
           "options": {
             "legend": {
@@ -3337,7 +3871,7 @@
               }
             ]
           },
-          "id": 47,
+          "id": 50,
           "links": [],
           "options": {
             "legend": {
@@ -3422,7 +3956,7 @@
               }
             ]
           },
-          "id": 48,
+          "id": 51,
           "links": [],
           "options": {
             "legend": {
@@ -3488,7 +4022,7 @@
             },
             "overrides": []
           },
-          "id": 49,
+          "id": 52,
           "links": [],
           "options": {
             "legend": {
@@ -3536,7 +4070,7 @@
             },
             "overrides": []
           },
-          "id": 50,
+          "id": 53,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -3634,7 +4168,7 @@
             },
             "overrides": []
           },
-          "id": 51,
+          "id": 54,
           "links": [],
           "nullPointMode": "null as zero",
           "options": {
@@ -3744,7 +4278,7 @@
             },
             "overrides": []
           },
-          "id": 52,
+          "id": 55,
           "links": [],
           "options": {
             "legend": {
@@ -3793,7 +4327,7 @@
             },
             "overrides": []
           },
-          "id": 53,
+          "id": 56,
           "links": [],
           "options": {
             "legend": {
@@ -3842,7 +4376,7 @@
             },
             "overrides": []
           },
-          "id": 54,
+          "id": 57,
           "links": [],
           "options": {
             "legend": {
