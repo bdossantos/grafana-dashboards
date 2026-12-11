@@ -6,6 +6,7 @@ A collection of Grafana dashboards backed by [Prometheus](https://prometheus.io/
 
 | Dashboard | Description |
 | --- | --- |
+| [BIND](prometheus/bind.json) | ISC BIND 9 DNS server metrics via the Prometheus bind exporter |
 | [HAProxy](prometheus/haproxy-2-full.json) | HAProxy metrics via the Prometheus exporter (HAProxy 2.x) |
 | [Loki / Bloom Build](prometheus/loki-bloom-build.json) | Grafana Loki bloom filter build metrics |
 | [Loki / Bloom Gateway](prometheus/loki-bloom-gateway.json) | Grafana Loki bloom gateway metrics |
@@ -58,6 +59,19 @@ A collection of Grafana dashboards backed by [Prometheus](https://prometheus.io/
 1. In Grafana, go to **Dashboards → Import**.
 2. Click **Upload JSON file** and select the desired `.json` file from the `prometheus/` directory, or paste the raw JSON content.
 3. Select the Prometheus data source and click **Import**.
+
+### BIND
+
+The BIND dashboard uses metrics from [`prometheus-community/bind_exporter`](https://github.com/prometheus-community/bind_exporter).
+Enable BIND's `statistics-channels` endpoint in `named.conf`, point `bind_exporter` at it (default `--bind.stats-url=http://localhost:8053/`, `--bind.stats-groups=server,view`), and scrape `bind_exporter` (default port `9119`) with Prometheus.
+
+Select **Prometheus**, then use the multi-select **Job** and **Instance** filters for a fleet or individual servers. **View** filters resolver, cache, and zone panels only.
+
+- `bind_resolver_query_duration_seconds` exports BIND's fixed `QryRTT` buckets (`10ms`, `100ms`, `500ms`, `800ms`, `1600ms`, `+Inf`) and sets `_sum` to `NaN`; latency panels compute quantiles exclusively via `histogram_quantile()` on `_bucket`.
+- `bind_recursive_clients` and `bind_zone_serial` are emitted as `CounterValue` by `bind_exporter` even though they represent point-in-time counts and SOA serials; neither is queried with `rate()`.
+- `bind_process_*` panels require `--bind.pid-file` (default `/run/named/named.pid`) pointing to a readable PID file on Linux.
+- `bind_response_rcodes_total`, `bind_response_policy_zone_rewrites_total` (`v0.8.0+`), and `bind_zone_serial` depend on exporter build and BIND configuration; panels show `No data` when absent.
+- Legacy task manager metrics (`bind_tasks_running`, `bind_worker_threads`) are disabled by default in `bind_exporter >= v0.8.0` and removed in BIND 9.18+, so they are placed in the collapsed **Exporter & Legacy Task Manager** row.
 
 ### Storage Health
 

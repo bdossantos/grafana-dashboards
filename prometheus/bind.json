@@ -1,0 +1,2463 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
+      "description": "Prometheus scraping bind_exporter",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "10.3.3"
+    },
+    {
+      "type": "datasource",
+      "id": "prometheus",
+      "name": "Prometheus",
+      "version": "1.0.0"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "Table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "description": "ISC BIND 9 DNS server metrics via prometheus-community/bind_exporter (server, view/resolver, zones, process, and optional legacy tasks).",
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "title": "bind_exporter repository",
+      "type": "link",
+      "url": "https://github.com/prometheus-community/bind_exporter",
+      "targetBlank": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Instances Up",
+      "description": "Number of selected bind_exporter targets reporting bind_up == 1. Missing scrapes are not counted.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == bool 1)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Instances Down",
+      "description": "Number of selected bind_exporter targets reporting bind_up == 0. Missing targets are not treated as healthy.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == bool 0)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Incoming Queries / s",
+      "description": "Total incoming DNS query rate summed across selected instances and query types.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(bind_incoming_queries_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Server Errors / s",
+      "description": "Rate of SERVFAIL and FORMERR responses plus Dropped and Failure query errors across selected instances. Falls back to 0 when at least one selected server is up and error series have not been emitted; shows No data when no targets are up. Thresholds (1 / 10 req/s) are illustrative.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "((sum(rate(bind_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", result=~\"SERVFAIL|FORMERR\"}[$__rate_interval])) or vector(0)) + (sum(rate(bind_query_errors_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) or vector(0))) and on() (sum(bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == 1) > 0)"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Recursive Clients",
+      "description": "Current active recursive clients summed across selected instances. Despite being emitted with CounterValue in bind_exporter, this metric is a point-in-time count and is not queried with rate().",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(bind_recursive_clients{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Resolver p95 RTT",
+      "description": "Estimated 95th percentile outgoing resolver round-trip time across selected views, interpolated from BIND's fixed QryRTT histogram buckets (10ms, 100ms, 500ms, 800ms, 1600ms, +Inf). Shows No data when no outgoing recursive queries occur. Thresholds (200ms / 500ms) are illustrative.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.2
+              },
+              {
+                "color": "red",
+                "value": 0.5
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(bind_resolver_query_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))) and on() (sum(rate(bind_resolver_query_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval])) > 0)"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Overview",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "id": 8,
+      "title": "Instances Summary",
+      "description": "Per-target BIND status, uptime, traffic, errors, recursive clients, OS process resources, and bind_exporter version. Config Age is absent when BIND has not been reconfigured since boot; RSS Memory and Open FDs require --bind.pid-file pointing to a readable PID file. Query I's numeric value (Value #I) is excluded while preserving its version label.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "DOWN",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "UP",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uptime"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Config Age"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Incoming QPS"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Errors / s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Recursive Clients"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RSS Memory"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Open FDs"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Status",
+            "desc": false
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "target",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(target|version|Value #.*)$"
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Value #I": true
+            },
+            "indexByName": {
+              "target": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #F": 6,
+              "Value #G": 7,
+              "Value #H": 8,
+              "version": 9
+            },
+            "renameByName": {
+              "target": "Target",
+              "Value #A": "Status",
+              "Value #B": "Uptime",
+              "Value #C": "Config Age",
+              "Value #D": "Incoming QPS",
+              "Value #E": "Errors / s",
+              "Value #F": "Recursive Clients",
+              "Value #G": "RSS Memory",
+              "Value #H": "Open FDs",
+              "version": "Exporter Version"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "max by (target) (label_join(bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "max by (target) (label_join(time() - bind_boot_time_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "max by (target) (label_join(time() - bind_config_time_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "D",
+          "expr": "sum by (target) (label_join(rate(bind_incoming_queries_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "E",
+          "expr": "max by (target) (label_join(((sum by (job, instance) (rate(bind_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", result=~\"SERVFAIL|FORMERR\"}[$__rate_interval])) or (max by (job, instance) (bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == 1) * 0)) + (sum by (job, instance) (rate(bind_query_errors_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) or (max by (job, instance) (bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == 1) * 0))) and on (job, instance) (max by (job, instance) (bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == 1) > 0), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "F",
+          "expr": "max by (target) (label_join(bind_recursive_clients{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "G",
+          "expr": "max by (target) (label_join(bind_process_resident_memory_bytes{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "H",
+          "expr": "max by (target) (label_join(bind_process_open_fds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "I",
+          "expr": "max by (target, version) (label_join(bind_exporter_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Server Traffic & Responses",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      }
+    },
+    {
+      "id": 10,
+      "title": "Incoming Queries by Instance",
+      "description": "Rate of incoming DNS queries per BIND target.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (job, instance) (rate(bind_incoming_queries_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{job}} / {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Incoming Queries by Record Type",
+      "description": "Incoming DNS query rate broken down by DNS record type (A, AAAA, TXT, PTR, SRV, HTTPS, etc.) across selected instances.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (type) (rate(bind_incoming_queries_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Responses by Result",
+      "description": "DNS responses sent by server result category (Success, Referral, Nxrrset, NXDOMAIN, SERVFAIL, FORMERR) from bind_responses_total.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Success"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NXDOMAIN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FORMERR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SERVFAIL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (result) (rate(bind_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{result}}"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Responses by RCODE",
+      "description": "DNS responses sent per RCODE (NOERROR, NXDOMAIN, SERVFAIL, REFUSED, FORMERR, etc.) from bind_response_rcodes_total. Requires a bind_exporter build exporting server rcodes; older builds will show No data.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NOERROR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NXDOMAIN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FORMERR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "REFUSED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SERVFAIL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (rcode) (rate(bind_response_rcodes_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{rcode}}"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Query Errors, Duplicates & RPZ Rewrites",
+      "description": "Server-level query failures (Dropped, Failure), duplicate queries, and Response Policy Zone (RPZ) rewrites. RPZ rewrites require bind_exporter >= v0.8.0 and configured RPZ zones.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 29
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (error) (rate(bind_query_errors_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Query error: {{error}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(bind_query_duplicates_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Duplicate queries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum(rate(bind_response_policy_zone_rewrites_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "RPZ rewrites"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Incoming Requests by Opcode & Recursions",
+      "description": "Incoming DNS requests by opcode (QUERY, UPDATE, NOTIFY, STATUS, etc.) alongside the rate of incoming queries triggering recursion.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 29
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (opcode) (rate(bind_incoming_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Opcode: {{opcode}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(bind_query_recursions_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Queries causing recursion"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Resolver & Cache",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      }
+    },
+    {
+      "id": 17,
+      "title": "Resolver Query Round-Trip Time (p50 / p95 / p99)",
+      "description": "Estimated outgoing resolver RTT quantiles from bind_resolver_query_duration_seconds_bucket for selected views. BIND exposes fixed QryRTT buckets (10ms, 100ms, 500ms, 800ms, 1600ms, +Inf) and bind_exporter sets the histogram sum to NaN, so average RTT is unavailable.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 38
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(bind_resolver_query_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))) and on() (sum(rate(bind_resolver_query_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "p50"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(bind_resolver_query_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))) and on() (sum(rate(bind_resolver_query_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "p95"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(bind_resolver_query_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))) and on() (sum(rate(bind_resolver_query_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Active Recursive Clients by Instance",
+      "description": "Current number of active recursive clients per BIND target (server-level metric, not filtered by View). Queried directly without rate() because BIND reports a live count.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 38
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "bind_recursive_clients{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{job}} / {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Outgoing Resolver Queries by Type",
+      "description": "Rate of outgoing recursive DNS queries sent to upstream nameservers, grouped by record type across selected views.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 46
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (type) (rate(bind_resolver_queries_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "title": "Resolver Cache RRSets by Type",
+      "description": "Cached Resource Record Sets per record type across selected views. Types prefixed with '!' (such as !A, !AAAA) and NXDOMAIN represent negative cache entries.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 46
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (type) (bind_resolver_cache_rrsets{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"})",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Resolver Query & Response Errors",
+      "description": "Outgoing resolver query errors (QueryAbort, QuerySockFail, QueryTimeout) and upstream error responses (NXDOMAIN, SERVFAIL, FORMERR, REFUSED, OtherError) across selected views.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 54
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (error) (rate(bind_resolver_query_errors_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Query: {{error}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum by (error) (rate(bind_resolver_response_errors_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Response: {{error}}"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Resolver Retries, EDNS0, Lame, Mismatch & Truncated",
+      "description": "Outgoing resolver transport and delegation anomalies across selected views.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 54
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(bind_resolver_query_retries_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Retries"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(bind_resolver_query_edns0_errors_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "EDNS0 errors"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum(rate(bind_resolver_response_lame_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Lame delegations"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "D",
+          "expr": "sum(rate(bind_resolver_response_mismatch_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Mismatch responses"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "E",
+          "expr": "sum(rate(bind_resolver_response_truncated_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Truncated responses"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "DNSSEC Validation",
+      "description": "DNSSEC validation successes (ValOk, ValNegOk) and validation failures (ValFail) across selected views.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 62
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (result) (rate(bind_resolver_dnssec_validation_success_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Success: {{result}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(bind_resolver_dnssec_validation_errors_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Validation failed (ValFail)"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Total Cached RRSets by Instance & View",
+      "description": "Total RRSets held in each instance and view cache database. Sudden drops indicate cache flushes or restarts.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 62
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (job, instance, view) (bind_resolver_cache_rrsets{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}} ({{view}})"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "title": "Zones & Transfers",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 70
+      }
+    },
+    {
+      "id": 26,
+      "title": "Zone Transfers (AXFR / IXFR)",
+      "description": "Server-level zone transfer outcomes (not filtered by View).",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 71
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(bind_zone_transfer_success_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Success"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(bind_zone_transfer_rejected_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Rejected"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum(rate(bind_zone_transfer_failure_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Failure"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Zone Serials & Drift",
+      "description": "Current SOA serial per (job, instance, view, zone_name) and serial lag relative to the highest serial observed across selected instances for the same view and zone. Nonzero lag indicates secondary drift. Requires a bind_exporter build exporting bind_zone_serial.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 71
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Serial"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Serial Lag"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "none"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Serial Lag",
+            "desc": true
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "row_key",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(job|instance|view|zone_name|Value #A|Value #B)$"
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "job": 0,
+              "instance": 1,
+              "view": 2,
+              "zone_name": 3,
+              "Value #A": 4,
+              "Value #B": 5
+            },
+            "renameByName": {
+              "job": "Job",
+              "instance": "Instance",
+              "view": "View",
+              "zone_name": "Zone",
+              "Value #A": "Serial",
+              "Value #B": "Serial Lag"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "label_join(max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}), \"row_key\", \" | \", \"job\", \"instance\", \"view\", \"zone_name\")",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "max by (row_key) (label_join(max by (view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}) - on (view, zone_name) group_right() max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}), \"row_key\", \" | \", \"job\", \"instance\", \"view\", \"zone_name\"))",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Process Resources",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 79
+      }
+    },
+    {
+      "id": 29,
+      "title": "BIND Process CPU Usage",
+      "description": "CPU cores consumed by the named process (rate of bind_process_cpu_seconds_total). Requires --bind.pid-file (default /run/named/named.pid) pointing to a readable PID file on Linux.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 80
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "axisLabel": "cores",
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "rate(bind_process_cpu_seconds_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])",
+          "legendFormat": "{{job}} / {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "BIND Process Memory (RSS & Virtual)",
+      "description": "Resident (solid) and virtual (dashed) memory of the named process. Requires --bind.pid-file pointing to a readable PID file.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 80
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [5, 5]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "bind_process_resident_memory_bytes{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{job}} / {{instance}} RSS"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "bind_process_virtual_memory_bytes{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{job}} / {{instance}} Virtual"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "title": "BIND Process File Descriptors",
+      "description": "Open file descriptors (solid) vs maximum FD limit (dashed) for the named process. Requires --bind.pid-file pointing to a readable PID file.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 80
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [5, 5]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "bind_process_open_fds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{job}} / {{instance}} open"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "bind_process_max_fds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+          "legendFormat": "{{job}} / {{instance}} max"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Exporter & Legacy Task Manager",
+      "type": "row",
+      "collapsed": true,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 88
+      },
+      "panels": [
+        {
+          "id": 33,
+          "title": "Legacy Running Tasks & Worker Threads",
+          "description": "Legacy task manager statistics (bind_tasks_running, bind_worker_threads). Disabled by default in bind_exporter >= v0.8.0 and removed in BIND 9.18+; only populated when --bind.stats-groups includes 'tasks' on older BIND releases.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 89
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "decimals": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull", "max"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "bind_tasks_running{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+              "legendFormat": "{{job}} / {{instance}} tasks running"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "B",
+              "expr": "bind_worker_threads{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+              "legendFormat": "{{job}} / {{instance}} worker threads"
+            }
+          ]
+        },
+        {
+          "id": 34,
+          "title": "BIND Uptime & Config Reload Age",
+          "description": "Elapsed time since BIND boot (bind_boot_time_seconds), last configuration reload (bind_config_time_seconds), and OS process start (bind_process_start_time_seconds). Sudden drops indicate restarts or reloads.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 89
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "time() - bind_boot_time_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+              "legendFormat": "{{job}} / {{instance}} BIND uptime"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "B",
+              "expr": "time() - bind_config_time_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+              "legendFormat": "{{job}} / {{instance}} config age"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "C",
+              "expr": "time() - bind_process_start_time_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+              "legendFormat": "{{job}} / {{instance}} process uptime"
+            }
+          ]
+        },
+        {
+          "id": 35,
+          "title": "Exporter Scrape Health (bind_up)",
+          "description": "1 indicates bind_exporter successfully queried BIND's statistics channel; 0 indicates a scrape or statistics-channel error.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 6,
+            "w": 24,
+            "x": 0,
+            "y": 97
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "max": 1,
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "custom": {
+                "lineInterpolation": "stepAfter",
+                "thresholdsStyle": {
+                  "mode": "line"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull", "min"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "asc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}",
+              "legendFormat": "{{job}} / {{instance}}"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["prometheus", "bind", "dns"],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {
+          "text": "${DS_PROMETHEUS}",
+          "value": "${DS_PROMETHEUS}"
+        },
+        "options": [],
+        "refresh": 1
+      },
+      {
+        "name": "job",
+        "label": "Job",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(bind_up, job)",
+        "query": "label_values(bind_up, job)",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "instance",
+        "label": "Instance",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(bind_up{job=~\"${job:regex}\"}, instance)",
+        "query": "label_values(bind_up{job=~\"${job:regex}\"}, instance)",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "view",
+        "label": "View",
+        "description": "BIND DNS view label (filters resolver, cache, and zone panels only).",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values({__name__=~\"bind_resolver_queries_total|bind_resolver_cache_rrsets|bind_zone_serial\", job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, view)",
+        "query": "label_values({__name__=~\"bind_resolver_queries_total|bind_resolver_cache_rrsets|bind_zone_serial\", job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, view)",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 1,
+        "sort": 1
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": ["10s", "30s", "1m", "5m", "15m", "1h"]
+  },
+  "timezone": "browser",
+  "title": "BIND",
+  "uid": "bind-exporter",
+  "version": 1
+}
