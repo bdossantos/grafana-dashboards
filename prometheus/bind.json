@@ -182,7 +182,7 @@
       },
       "options": {
         "colorMode": "none",
-        "graphMode": "area",
+        "graphMode": "none",
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
@@ -196,7 +196,8 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum(rate(bind_incoming_queries_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))"
+          "expr": "sum(rate(bind_incoming_queries_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "instant": true
         }
       ]
     },
@@ -241,7 +242,7 @@
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
@@ -255,7 +256,8 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "((sum(rate(bind_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", result=~\"SERVFAIL|FORMERR\"}[$__rate_interval])) or vector(0)) + (sum(rate(bind_query_errors_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) or vector(0))) and on() (sum(bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == 1) > 0)"
+          "expr": "((sum(rate(bind_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", result=~\"SERVFAIL|FORMERR\"}[$__rate_interval])) or vector(0)) + (sum(rate(bind_query_errors_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) or vector(0))) and on() (sum(bind_up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == 1) > 0)",
+          "instant": true
         }
       ]
     },
@@ -284,7 +286,7 @@
       },
       "options": {
         "colorMode": "none",
-        "graphMode": "area",
+        "graphMode": "none",
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
@@ -298,7 +300,8 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "sum(bind_recursive_clients{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})"
+          "expr": "sum(bind_recursive_clients{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "instant": true
         }
       ]
     },
@@ -343,7 +346,7 @@
       },
       "options": {
         "colorMode": "background",
-        "graphMode": "area",
+        "graphMode": "none",
         "reduceOptions": {
           "calcs": ["lastNotNull"],
           "fields": "",
@@ -357,7 +360,8 @@
             "uid": "${datasource}"
           },
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum by (le) (rate(bind_resolver_query_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))) and on() (sum(rate(bind_resolver_query_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval])) > 0)"
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(bind_resolver_query_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval]))) and on() (sum(rate(bind_resolver_query_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}[$__rate_interval])) > 0)",
+          "instant": true
         }
       ]
     },
@@ -1807,7 +1811,7 @@
     {
       "id": 27,
       "title": "Zone Serials & Drift",
-      "description": "Current SOA serial per (job, instance, view, zone_name) and serial lag relative to the highest serial observed across selected instances for the same view and zone. Nonzero lag indicates secondary drift. Requires a bind_exporter build exporting bind_zone_serial.",
+      "description": "Current SOA serial per (job, instance, view, zone_name) and RFC 1982 32-bit modular serial lag relative to the newest serial observed across selected instances for the same view and zone. Handles 32-bit serial rollover whenever active serials lie within an arc smaller than 2^31; shows '-' if serials span 2^31 or more (undefined by RFC 1982). Nonzero lag indicates secondary drift. Requires a bind_exporter build exporting bind_zone_serial.",
       "type": "table",
       "datasource": {
         "type": "prometheus",
@@ -1953,7 +1957,7 @@
             "uid": "${datasource}"
           },
           "refId": "B",
-          "expr": "max by (row_key) (label_join(max by (view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}) - on (view, zone_name) group_right() max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}), \"row_key\", \" | \", \"job\", \"instance\", \"view\", \"zone_name\"))",
+          "expr": "max by (row_key) (label_join(((max by (view, zone_name) (max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"})) and (max by (view, zone_name) (max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"})) - min by (view, zone_name) (max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"})) < 2147483648)) - on (view, zone_name) group_right() max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"})) or ((max by (view, zone_name) ((max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}) + 2147483648) % 4294967296) and (max by (view, zone_name) ((max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}) + 2147483648) % 4294967296) - min by (view, zone_name) ((max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}) + 2147483648) % 4294967296) < 2147483648)) - on (view, zone_name) group_right() ((max by (job, instance, view, zone_name) (bind_zone_serial{job=~\"${job:regex}\", instance=~\"${instance:regex}\", view=~\"${view:regex}\"}) + 2147483648) % 4294967296)), \"row_key\", \" | \", \"job\", \"instance\", \"view\", \"zone_name\"))",
           "instant": true,
           "format": "table"
         }
