@@ -68,7 +68,7 @@ Enable BIND's `statistics-channels` endpoint in `named.conf`, point `bind_export
 Select **Prometheus**, then use the multi-select **Job** and **Instance** filters for a fleet or individual servers. **View** filters resolver, cache, and zone panels only.
 
 - `bind_resolver_query_duration_seconds` exports BIND's fixed `QryRTT` buckets (`10ms`, `100ms`, `500ms`, `800ms`, `1600ms`, `+Inf`) and sets `_sum` to `NaN`; latency panels compute quantiles exclusively via `histogram_quantile()` on `_bucket`.
-- `bind_recursive_clients` and `bind_zone_serial` are emitted as `CounterValue` by `bind_exporter` even though they represent point-in-time counts and SOA serials; neither is queried with `rate()`.
+- `bind_recursive_clients` and `bind_zone_serial` are emitted as `CounterValue` by `bind_exporter` even though they represent point-in-time counts and SOA serials; neither is queried with `rate()`. Zone serial drift uses RFC 1982 32-bit modular arithmetic across selected instances (undefined / `-` if active serials span `2^31` or more).
 - `bind_process_*` panels require `--bind.pid-file` (default `/run/named/named.pid`) pointing to a readable PID file on Linux.
 - `bind_response_rcodes_total`, `bind_response_policy_zone_rewrites_total` (`v0.8.0+`), and `bind_zone_serial` depend on exporter build and BIND configuration; panels show `No data` when absent.
 - Legacy task manager metrics (`bind_tasks_running`, `bind_worker_threads`) are disabled by default in `bind_exporter >= v0.8.0` and removed in BIND 9.18+, so they are placed in the collapsed **Exporter & Legacy Task Manager** row.
