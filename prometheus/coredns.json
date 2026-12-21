@@ -1,0 +1,3425 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_PROMETHEUS",
+      "label": "Prometheus",
+      "description": "Prometheus scraping CoreDNS metrics plugin",
+      "type": "datasource",
+      "pluginId": "prometheus",
+      "pluginName": "Prometheus"
+    }
+  ],
+  "__requires": [
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "10.3.3"
+    },
+    {
+      "type": "datasource",
+      "id": "prometheus",
+      "name": "Prometheus",
+      "version": "1.0.0"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "table",
+      "name": "Table",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    }
+  ],
+  "annotations": {
+    "list": []
+  },
+  "description": "CoreDNS server metrics via the built-in Prometheus plugin (DNS traffic, latency, packet sizes, cache, forward, health, reload, process/Go runtime, and optional ACL, DNSSEC, and hosts plugins).",
+  "editable": true,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "title": "CoreDNS metrics plugin docs",
+      "type": "link",
+      "url": "https://coredns.io/plugins/metrics/",
+      "targetBlank": true
+    }
+  ],
+  "panels": [
+    {
+      "id": 1,
+      "title": "Instances Up",
+      "description": "Number of selected CoreDNS targets reporting Prometheus up == 1, scoped to targets that emitted coredns_build_info within the selected time range.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum((up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == bool 1) and on (job, instance) max by (job, instance) (max_over_time(coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__range])))",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Instances Down",
+      "description": "Number of selected CoreDNS targets reporting Prometheus up == 0, scoped to targets that emitted coredns_build_info within the selected time range. Targets down longer than the selected time range are not counted; widen the time range or alert directly on up.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 4,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum((up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == bool 0) and on (job, instance) max by (job, instance) (max_over_time(coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__range])))",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "DNS Queries / s",
+      "description": "Total incoming DNS query rate summed across selected instances, servers, and zones.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 8,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No data"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(coredns_dns_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Server Errors / s",
+      "description": "Rate of SERVFAIL and FORMERR responses plus recovered runtime panics across selected targets. Falls back to 0 when at least one selected CoreDNS target is up and error series have not been emitted; shows No data when no targets are up. Thresholds (1 / 10 req/s) are illustrative.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 10
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "((sum(rate(coredns_dns_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\", rcode=~\"SERVFAIL|FORMERR\"}[$__rate_interval])) or vector(0)) + (sum(rate(coredns_panics_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) or vector(0))) and on() (sum((up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == 1) and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})) > 0)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Cache Hit Ratio",
+      "description": "Fraction of cache lookups answered from cache across selected instances and servers (not filtered by Zone because coredns_cache_* uses a joined plural zones label). Uses coredns_cache_requests_total on CoreDNS >= 1.8.5 with automatic fallback to hits + misses on older releases. Shows No data if the cache plugin is disabled or idle. Thresholds (50% / 80%) are illustrative.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 16,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "decimals": 1,
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 0.8
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "clamp_max(clamp_min((sum(rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or vector(0)) / (sum(sum by (job, instance, server) (rate(coredns_cache_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or ((sum by (job, instance, server) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or (sum by (job, instance, server) (rate(coredns_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) * 0)) + (sum by (job, instance, server) (rate(coredns_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or (sum by (job, instance, server) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) * 0)))) > 0), 0), 1)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Request Latency p95",
+      "description": "Estimated 95th percentile DNS request processing duration across selected instances, servers, and zones. Shows No data when no queries occur. Thresholds (50ms / 200ms) are illustrative.",
+      "type": "stat",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 4,
+        "x": 20,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "noValue": "No data",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.05
+              },
+              {
+                "color": "red",
+                "value": 0.2
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": ["lastNotNull"],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(coredns_dns_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))) and on() (sum(rate(coredns_dns_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval])) > 0)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Overview",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      }
+    },
+    {
+      "id": 8,
+      "title": "Instances Summary",
+      "description": "Per-target CoreDNS status, uptime, query rate, server errors, p95 latency, cache hit ratio, memory, goroutines, 1h panics, and version. Status is scoped via coredns_build_info within the selected time range. Query J's numeric value (Value #J) is excluded while preserving its version label.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 5
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Status"
+            },
+            "properties": [
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "0": {
+                        "text": "DOWN",
+                        "color": "red"
+                      },
+                      "1": {
+                        "text": "UP",
+                        "color": "green"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-background",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Uptime"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "QPS"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Errors / s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "decimals",
+                "value": 2
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 1
+                    },
+                    {
+                      "color": "red",
+                      "value": 10
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "p95 Latency"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "s"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 0.05
+                    },
+                    {
+                      "color": "red",
+                      "value": 0.2
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Cache Hit Ratio"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              },
+              {
+                "id": "decimals",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RSS Memory"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "bytes"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Goroutines"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Panics (1h)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "short"
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "green",
+                      "value": null
+                    },
+                    {
+                      "color": "red",
+                      "value": 1
+                    }
+                  ]
+                }
+              },
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "color-text"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Status",
+            "desc": false
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "target",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(target|version|Value #.*)$"
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Value #J": true
+            },
+            "indexByName": {
+              "target": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5,
+              "Value #F": 6,
+              "Value #G": 7,
+              "Value #H": 8,
+              "Value #I": 9,
+              "version": 10
+            },
+            "renameByName": {
+              "target": "Target",
+              "Value #A": "Status",
+              "Value #B": "Uptime",
+              "Value #C": "QPS",
+              "Value #D": "Errors / s",
+              "Value #E": "p95 Latency",
+              "Value #F": "Cache Hit Ratio",
+              "Value #G": "RSS Memory",
+              "Value #H": "Goroutines",
+              "Value #I": "Panics (1h)",
+              "version": "CoreDNS Version"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "max by (target) (label_join(up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (max_over_time(coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__range])), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "max by (target) (label_join((time() - process_start_time_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}) and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum by (target) (label_join(rate(coredns_dns_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "D",
+          "expr": "max by (target) (label_join(((sum by (job, instance) (rate(coredns_dns_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\", rcode=~\"SERVFAIL|FORMERR\"}[$__rate_interval])) or (max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}) * 0)) + (sum by (job, instance) (rate(coredns_panics_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) or (max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}) * 0))) and on (job, instance) (max by (job, instance) (up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == 1) > 0), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "E",
+          "expr": "max by (target) (label_join(histogram_quantile(0.95, sum by (job, instance, le) (rate(coredns_dns_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))) and on (job, instance) (sum by (job, instance) (rate(coredns_dns_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval])) > 0), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "F",
+          "expr": "max by (target) (label_join(clamp_max(clamp_min((sum by (job, instance) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or (max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}) * 0)) / (sum by (job, instance) (sum by (job, instance, server) (rate(coredns_cache_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or ((sum by (job, instance, server) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or (sum by (job, instance, server) (rate(coredns_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) * 0)) + (sum by (job, instance, server) (rate(coredns_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or (sum by (job, instance, server) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) * 0)))) > 0), 0), 1), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "G",
+          "expr": "max by (target) (label_join(process_resident_memory_bytes{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "H",
+          "expr": "max by (target) (label_join(go_goroutines{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "I",
+          "expr": "max by (target) (label_join((sum by (job, instance) (increase(coredns_panics_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[1h])) or (max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}) * 0)) and on (job, instance) (max by (job, instance) (up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} == 1) > 0), \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "J",
+          "expr": "max by (target, version) (label_join(coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, \"target\", \" / \", \"job\", \"instance\"))",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "DNS Traffic & Responses",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      }
+    },
+    {
+      "id": 10,
+      "title": "Incoming Queries by Instance",
+      "description": "Rate of incoming DNS queries per CoreDNS target across selected servers and zones.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (job, instance) (rate(coredns_dns_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{job}} / {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "Incoming Queries by Record Type",
+      "description": "Incoming DNS query rate broken down by DNS record type (A, AAAA, TXT, PTR, SRV, HTTPS, etc.) across selected servers and zones.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 13
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (type) (rate(coredns_dns_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "Responses by RCODE",
+      "description": "DNS responses sent per RCODE (NOERROR, NXDOMAIN, SERVFAIL, REFUSED, FORMERR, etc.) from coredns_dns_responses_total.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NOERROR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NXDOMAIN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FORMERR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "REFUSED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SERVFAIL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (rcode) (rate(coredns_dns_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{rcode}}"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Responses by Handling Plugin",
+      "description": "DNS responses broken down by the plugin that answered the query (such as cache, forward, file, hosts, acl, kubernetes). The plugin label requires CoreDNS >= 1.8; older releases show an empty plugin label.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 21
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (plugin) (rate(coredns_dns_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{plugin}}"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "Incoming Queries by Zone",
+      "description": "Incoming DNS query rate broken down by matched CoreDNS zone. The special zone 'dropped' indicates queries that did not match any configured server block.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 29
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "dropped"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (zone) (rate(coredns_dns_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+          "legendFormat": "{{zone}}"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "Transport Protocol, IP Family & DNSSEC (DO)",
+      "description": "Incoming query rate by transport protocol (udp, tcp), transport IP address family (family=1 for IPv4, family=2 for IPv6), and queries with the DNSSEC OK (DO) bit set.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 29
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (proto) (rate(coredns_dns_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Proto: {{proto}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(coredns_dns_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\", family=\"1\"}[$__rate_interval]))",
+          "legendFormat": "IPv4"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum(rate(coredns_dns_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\", family=\"2\"}[$__rate_interval]))",
+          "legendFormat": "IPv6"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "D",
+          "expr": "sum(rate(coredns_dns_do_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+          "legendFormat": "DNSSEC OK (DO)"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "Latency & Packet Sizes",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 37
+      }
+    },
+    {
+      "id": 17,
+      "title": "Request Processing Latency (p50 / p95 / p99)",
+      "description": "Estimated DNS request processing duration quantiles from coredns_dns_request_duration_seconds_bucket across selected servers and zones.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 38
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(coredns_dns_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))) and on() (sum(rate(coredns_dns_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "p50"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(coredns_dns_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))) and on() (sum(rate(coredns_dns_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "p95"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(coredns_dns_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))) and on() (sum(rate(coredns_dns_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "Request & Response Size (p50 / p95 by Proto)",
+      "description": "Estimated inbound request (p95) and outbound response (p95 solid, p50 dashed) DNS payload sizes in bytes per transport protocol (udp, tcp).",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 38
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [5, 5]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (proto, le) (rate(coredns_dns_request_size_bytes_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))) and on (proto) (sum by (proto) (rate(coredns_dns_request_size_bytes_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "Req p95 ({{proto}})"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (proto, le) (rate(coredns_dns_response_size_bytes_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))) and on (proto) (sum by (proto) (rate(coredns_dns_response_size_bytes_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "Resp p95 ({{proto}})"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "histogram_quantile(0.50, sum by (proto, le) (rate(coredns_dns_response_size_bytes_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))) and on (proto) (sum by (proto) (rate(coredns_dns_response_size_bytes_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "Resp p50 ({{proto}})"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "title": "Cache",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 46
+      }
+    },
+    {
+      "id": 20,
+      "title": "Cache Hit Ratio by Instance",
+      "description": "Per-instance cache hit ratio across selected servers (not filtered by Zone because coredns_cache_* uses a joined plural zones label). Uses coredns_cache_requests_total on CoreDNS >= 1.8.5 with automatic fallback to hits + misses on older releases.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 47
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "mean", "min"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "clamp_max(clamp_min((sum by (job, instance) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or (max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}) * 0)) / (sum by (job, instance) (sum by (job, instance, server) (rate(coredns_cache_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or ((sum by (job, instance, server) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or (sum by (job, instance, server) (rate(coredns_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) * 0)) + (sum by (job, instance, server) (rate(coredns_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or (sum by (job, instance, server) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) * 0)))) > 0), 0), 1)",
+          "legendFormat": "{{job}} / {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "title": "Cache Hits & Misses / s",
+      "description": "Cache hits by type (success, denial) alongside cache misses (derived from coredns_cache_requests_total - coredns_cache_hits_total on CoreDNS >= 1.8.5, falling back to coredns_cache_misses_total on older releases).",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 47
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (type) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Hit: {{type}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(clamp_min(sum by (job, instance, server) (rate(coredns_cache_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) - (sum by (job, instance, server) (rate(coredns_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) or (sum by (job, instance, server) (rate(coredns_cache_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])) * 0)), 0) or sum by (job, instance, server) (rate(coredns_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval])))",
+          "legendFormat": "Miss"
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "title": "Cache Entries by Type",
+      "description": "Total cached DNS items by cache type (success, denial) across selected servers. Uses coredns_cache_entries (CoreDNS >= 1.7) with fallback to legacy coredns_cache_size.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 55
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (type) (sum by (job, instance, server, type) (coredns_cache_entries{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}) or sum by (job, instance, server, type) (coredns_cache_size{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}))",
+          "legendFormat": "{{type}}"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "title": "Cache Evictions, Prefetch, Stale & Drops / s",
+      "description": "Cache shard evictions (success, denial), background prefetches, RFC 8767 serve-stale hits, and cache drops across selected servers. CoreDNS shards its cache into 256 buckets, so evictions may begin before total entries reach configured capacity.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 55
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "D"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (type) (rate(coredns_cache_evictions_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Evictions: {{type}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(coredns_cache_prefetch_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Prefetch"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum(rate(coredns_cache_served_stale_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Served stale"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "D",
+          "expr": "sum(rate(coredns_cache_drops_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Drops"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "title": "Forwarding & Upstreams",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 63
+      }
+    },
+    {
+      "id": 25,
+      "title": "Forwarded Requests by Upstream",
+      "description": "Rate of upstream DNS queries sent by the forward plugin per destination (to). Uses coredns_proxy_request_duration_seconds_count{proxy_name=\"forward\"} on CoreDNS >= 1.11 with fallback to pre-1.11 coredns_forward_* metrics. Forward metrics do not carry server or zone labels.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 64
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (to) (sum by (job, instance, to) (rate(coredns_proxy_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance, to) (rate(coredns_forward_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) or sum by (job, instance, to) (rate(coredns_forward_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])))",
+          "legendFormat": "{{to}}"
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "title": "Upstream Forward Latency (p50 / p95 / p99)",
+      "description": "Estimated upstream forwarder round-trip latency quantiles. Uses coredns_proxy_request_duration_seconds_bucket{proxy_name=\"forward\"} on CoreDNS >= 1.11 with fallback to coredns_forward_request_duration_seconds_bucket on older releases.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 64
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le) (sum by (job, instance, le) (rate(coredns_proxy_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance, le) (rate(coredns_forward_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])))) and on() (sum(sum by (job, instance) (rate(coredns_proxy_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance) (rate(coredns_forward_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))) > 0)",
+          "legendFormat": "p50"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (sum by (job, instance, le) (rate(coredns_proxy_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance, le) (rate(coredns_forward_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])))) and on() (sum(sum by (job, instance) (rate(coredns_proxy_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance) (rate(coredns_forward_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))) > 0)",
+          "legendFormat": "p95"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) (sum by (job, instance, le) (rate(coredns_proxy_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance, le) (rate(coredns_forward_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])))) and on() (sum(sum by (job, instance) (rate(coredns_proxy_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance) (rate(coredns_forward_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))) > 0)",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "title": "Upstream Responses by RCODE",
+      "description": "Upstream responses returned to the forward plugin grouped by RCODE. Uses coredns_proxy_request_duration_seconds_count{proxy_name=\"forward\"} on CoreDNS >= 1.11 with fallback to pre-1.11 coredns_forward_* metrics.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 72
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NOERROR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "green"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "NXDOMAIN"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "FORMERR"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "REFUSED"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "purple"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "SERVFAIL"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (rcode) (sum by (job, instance, rcode) (rate(coredns_proxy_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance, rcode) (rate(coredns_forward_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) or sum by (job, instance, rcode) (rate(coredns_forward_responses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])))",
+          "legendFormat": "{{rcode}}"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "title": "Upstream Healthcheck Failures, Broken & Rejects",
+      "description": "Per-upstream health check failures, healthcheck-broken events (all upstreams unhealthy simultaneously, entering random fallback), and queries rejected due to max_concurrent saturation.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 72
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (to) (sum by (job, instance, to) (rate(coredns_proxy_healthcheck_failures_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance, to) (rate(coredns_forward_healthcheck_failures_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])))",
+          "legendFormat": "HC fail: {{to}}"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(coredns_forward_healthcheck_broken_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "All upstreams unhealthy (broken)"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum(rate(coredns_forward_max_concurrent_rejects_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Max concurrent rejects"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "title": "Upstream Connection Cache (Hits vs Misses)",
+      "description": "Upstream socket reuse (hits solid, misses dashed) by transport protocol in the forward plugin. Uses coredns_proxy_conn_cache_* on CoreDNS >= 1.11 with fallback to coredns_forward_conn_cache_* on older releases.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 80
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [5, 5]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum by (proto) (sum by (job, instance, proto) (rate(coredns_proxy_conn_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance, proto) (rate(coredns_forward_conn_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])))",
+          "legendFormat": "Conn hit ({{proto}})"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum by (proto) (sum by (job, instance, proto) (rate(coredns_proxy_conn_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", proxy_name=\"forward\"}[$__rate_interval])) or sum by (job, instance, proto) (rate(coredns_forward_conn_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])))",
+          "legendFormat": "Conn miss ({{proto}})"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "title": "Health, Reloads & Stability",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 88
+      }
+    },
+    {
+      "id": 31,
+      "title": "Self-Health Check Latency (p50 / p95 / p99)",
+      "description": "Duration of the health plugin's local 1-second self-health check (coredns_health_request_duration_seconds). Sustained elevation indicates process overload or event-loop contention.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 89
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "histogram_quantile(0.50, sum by (le) (rate(coredns_health_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))) and on() (sum(rate(coredns_health_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "p50"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(coredns_health_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))) and on() (sum(rate(coredns_health_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "p95"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(coredns_health_request_duration_seconds_bucket{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))) and on() (sum(rate(coredns_health_request_duration_seconds_count{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval])) > 0)",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "title": "Panics, Health Failures & Failed Reloads",
+      "description": "Rate of recovered runtime panics (coredns_panics_total), internal self-health check failures (coredns_health_request_failures_total), and failed Corefile reloads (coredns_reload_failed_total). When a reload fails, CoreDNS keeps serving the previous valid Corefile.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 89
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "A"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "red"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "orange"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "yellow"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "sum(rate(coredns_panics_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Panics"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "sum(rate(coredns_health_request_failures_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Health check failures"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "sum(rate(coredns_reload_failed_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]))",
+          "legendFormat": "Failed Corefile reloads"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "title": "Corefile Reload Config Hash",
+      "description": "Active Corefile checksum reported by the reload plugin (coredns_reload_version_info). Diverging hashes across replicas indicate configuration drift or a failed reload.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 0,
+        "y": 97
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Instance",
+            "desc": false
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(job|instance|hash|value)$"
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "job": 0,
+              "instance": 1,
+              "hash": 2,
+              "value": 3
+            },
+            "renameByName": {
+              "job": "Job",
+              "instance": "Instance",
+              "hash": "Algorithm",
+              "value": "Config Hash"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "max by (job, instance, hash, value) (coredns_reload_version_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "title": "Enabled Plugins by Server & Zone",
+      "description": "Active plugins reported by coredns_plugin_enabled == 1 across selected targets, servers, and zones.",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 12,
+        "x": 12,
+        "y": 97
+      },
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "-",
+          "custom": {
+            "align": "auto",
+            "cellOptions": {
+              "type": "auto"
+            },
+            "filterable": true
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Plugin",
+            "desc": false
+          }
+        ]
+      },
+      "transformations": [
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "pattern": "^(job|instance|server|zone|name)$"
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {},
+            "indexByName": {
+              "job": 0,
+              "instance": 1,
+              "server": 2,
+              "zone": 3,
+              "name": 4
+            },
+            "renameByName": {
+              "job": "Job",
+              "instance": "Instance",
+              "server": "Server",
+              "zone": "Zone",
+              "name": "Plugin"
+            }
+          }
+        }
+      ],
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "max by (job, instance, server, zone, name) (coredns_plugin_enabled{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"} == 1)",
+          "instant": true,
+          "format": "table"
+        }
+      ]
+    },
+    {
+      "id": 35,
+      "title": "Process & Go Runtime",
+      "type": "row",
+      "collapsed": false,
+      "panels": [],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 104
+      }
+    },
+    {
+      "id": 36,
+      "title": "CoreDNS Process CPU Usage",
+      "description": "CPU cores consumed by the CoreDNS process (rate of process_cpu_seconds_total), scoped to targets emitting coredns_build_info.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 105
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "custom": {
+            "axisLabel": "cores",
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "rate(process_cpu_seconds_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__rate_interval]) and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 37,
+      "title": "Process Memory (RSS, Virtual & Go Heap)",
+      "description": "Resident memory (RSS), live Go heap allocations (go_memstats_alloc_bytes), and virtual memory (dashed) for CoreDNS processes, scoped via coredns_build_info.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 105
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "C"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [5, 5]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "process_resident_memory_bytes{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}} RSS"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "go_memstats_alloc_bytes{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}} Go Heap"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "process_virtual_memory_bytes{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}} Virtual"
+        }
+      ]
+    },
+    {
+      "id": 38,
+      "title": "Process File Descriptors",
+      "description": "Open file descriptors (solid) vs maximum FD limit (dashed) for CoreDNS processes on Linux, scoped via coredns_build_info.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 105
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byFrameRefID",
+              "options": "B"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash",
+                  "dash": [5, 5]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "process_open_fds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}} open"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "process_max_fds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}} max"
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "title": "Go Goroutines",
+      "description": "Active Go goroutines per CoreDNS target (go_goroutines). Sustained growth can indicate leaked connections or stalled upstream calls.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 113
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0,
+          "decimals": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "go_goroutines{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}}"
+        }
+      ]
+    },
+    {
+      "id": 40,
+      "title": "Go GC Pause Duration (p50 / p75 / max)",
+      "description": "Go garbage-collection stop-the-world pause quantiles from the Prometheus Summary go_gc_duration_seconds (quantiles 0.5, 0.75, and 1.0 max), scoped via coredns_build_info.",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 113
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0,
+          "custom": {
+            "fillOpacity": 10
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": ["lastNotNull", "mean", "max"]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "A",
+          "expr": "go_gc_duration_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\", quantile=\"0.5\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}} p50"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "B",
+          "expr": "go_gc_duration_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\", quantile=\"0.75\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}} p75"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "refId": "C",
+          "expr": "go_gc_duration_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\", quantile=\"1\"} and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+          "legendFormat": "{{job}} / {{instance}} max"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "title": "Optional Plugins: ACL & DNSSEC",
+      "type": "row",
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 42,
+          "title": "ACL Decisions / s",
+          "description": "Access Control List outcomes from the acl plugin: allowed (server-scoped; CoreDNS does not emit a zone label on coredns_acl_allowed_requests_total), filtered (empty NOERROR), blocked (REFUSED), and dropped (silent). Shows No data when the acl plugin is not configured.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 0,
+            "y": 122
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "min": 0,
+              "custom": {
+                "fillOpacity": 10
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "A"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "green"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "yellow"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "C"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "orange"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "D"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "red"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull", "max"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum(rate(coredns_acl_allowed_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval]))",
+              "legendFormat": "Allowed"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "B",
+              "expr": "sum(rate(coredns_acl_filtered_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+              "legendFormat": "Filtered (empty NOERROR)"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "C",
+              "expr": "sum(rate(coredns_acl_blocked_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+              "legendFormat": "Blocked (REFUSED)"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "D",
+              "expr": "sum(rate(coredns_acl_dropped_requests_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\", zone=~\"${zone:regex}\"}[$__rate_interval]))",
+              "legendFormat": "Dropped"
+            }
+          ]
+        },
+        {
+          "id": 43,
+          "title": "DNSSEC Signing Cache Hits & Misses / s",
+          "description": "On-the-fly DNSSEC signing signature cache hit and miss rates from the dnssec plugin across selected servers. Shows No data when the dnssec plugin is not configured.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 8,
+            "y": 122
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "reqps",
+              "min": 0,
+              "custom": {
+                "fillOpacity": 10
+              }
+            },
+            "overrides": [
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "A"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "green"
+                    }
+                  }
+                ]
+              },
+              {
+                "matcher": {
+                  "id": "byFrameRefID",
+                  "options": "B"
+                },
+                "properties": [
+                  {
+                    "id": "color",
+                    "value": {
+                      "mode": "fixed",
+                      "fixedColor": "orange"
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull", "max"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum(rate(coredns_dnssec_cache_hits_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval]))",
+              "legendFormat": "Cache hits"
+            },
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "B",
+              "expr": "sum(rate(coredns_dnssec_cache_misses_total{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}[$__rate_interval]))",
+              "legendFormat": "Cache misses"
+            }
+          ]
+        },
+        {
+          "id": 44,
+          "title": "DNSSEC Signature Cache Entries",
+          "description": "Current number of cached DNSSEC signatures per target and server (coredns_dnssec_cache_entries). Shows No data when the dnssec plugin is not configured.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 8,
+            "x": 16,
+            "y": 122
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "decimals": 0,
+              "custom": {
+                "fillOpacity": 10
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull", "max"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum by (job, instance, server, type) (coredns_dnssec_cache_entries{job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"})",
+              "legendFormat": "{{job}} / {{instance}} ({{server}} {{type}})"
+            }
+          ]
+        }
+      ],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 121
+      }
+    },
+    {
+      "id": 45,
+      "title": "Optional Plugins: Hosts",
+      "type": "row",
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 46,
+          "title": "Loaded Hosts Entries",
+          "description": "Combined number of hosts entries loaded by the hosts plugin per CoreDNS target (coredns_hosts_entries). Aggregated by target to work across versions with and without the hostsfile label. Shows No data when the hosts plugin is not configured.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 0,
+            "y": 123
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "short",
+              "min": 0,
+              "decimals": 0,
+              "custom": {
+                "fillOpacity": 10
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull", "max"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "sum by (job, instance) (coredns_hosts_entries{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+              "legendFormat": "{{job}} / {{instance}}"
+            }
+          ]
+        },
+        {
+          "id": 47,
+          "title": "Hosts File Reload Age",
+          "description": "Elapsed time since the last successful hosts file reload per CoreDNS target (time() - coredns_hosts_reload_timestamp_seconds). Sudden drops indicate a reload. Shows No data when the hosts plugin is not configured.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 8,
+            "w": 12,
+            "x": 12,
+            "y": 123
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0,
+              "custom": {
+                "fillOpacity": 10
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "time() - max by (job, instance) (coredns_hosts_reload_timestamp_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+              "legendFormat": "{{job}} / {{instance}}"
+            }
+          ]
+        }
+      ],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 122
+      }
+    },
+    {
+      "id": 48,
+      "title": "Scrape & Process Diagnostics",
+      "type": "row",
+      "collapsed": true,
+      "panels": [
+        {
+          "id": 49,
+          "title": "CoreDNS Process Uptime",
+          "description": "Elapsed time since CoreDNS process start (time() - process_start_time_seconds), scoped via coredns_build_info. Sudden drops indicate restarts or crashloops.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 0,
+            "y": 124
+          },
+          "fieldConfig": {
+            "defaults": {
+              "unit": "s",
+              "min": 0,
+              "custom": {
+                "fillOpacity": 10
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "desc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "(time() - process_start_time_seconds{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}) and on (job, instance) max by (job, instance) (coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"})",
+              "legendFormat": "{{job}} / {{instance}}"
+            }
+          ]
+        },
+        {
+          "id": 50,
+          "title": "Prometheus Scrape Health (up)",
+          "description": "1 indicates Prometheus successfully scraped CoreDNS's metrics endpoint; 0 indicates a scrape failure. Scoped to targets that emitted coredns_build_info within the selected time range.",
+          "type": "timeseries",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "gridPos": {
+            "h": 7,
+            "w": 12,
+            "x": 12,
+            "y": 124
+          },
+          "fieldConfig": {
+            "defaults": {
+              "min": 0,
+              "max": 1,
+              "decimals": 0,
+              "thresholds": {
+                "mode": "absolute",
+                "steps": [
+                  {
+                    "color": "red",
+                    "value": null
+                  },
+                  {
+                    "color": "green",
+                    "value": 1
+                  }
+                ]
+              },
+              "custom": {
+                "lineInterpolation": "stepAfter",
+                "thresholdsStyle": {
+                  "mode": "line"
+                }
+              }
+            },
+            "overrides": []
+          },
+          "options": {
+            "legend": {
+              "displayMode": "table",
+              "placement": "bottom",
+              "calcs": ["lastNotNull", "min"]
+            },
+            "tooltip": {
+              "mode": "multi",
+              "sort": "asc"
+            }
+          },
+          "targets": [
+            {
+              "datasource": {
+                "type": "prometheus",
+                "uid": "${datasource}"
+              },
+              "refId": "A",
+              "expr": "up{job=~\"${job:regex}\", instance=~\"${instance:regex}\"} and on (job, instance) max by (job, instance) (max_over_time(coredns_build_info{job=~\"${job:regex}\", instance=~\"${instance:regex}\"}[$__range]))",
+              "legendFormat": "{{job}} / {{instance}}"
+            }
+          ]
+        }
+      ],
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 123
+      }
+    }
+  ],
+  "refresh": "30s",
+  "schemaVersion": 39,
+  "tags": ["prometheus", "coredns", "dns"],
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {
+          "text": "${DS_PROMETHEUS}",
+          "value": "${DS_PROMETHEUS}"
+        },
+        "options": [],
+        "refresh": 1
+      },
+      {
+        "name": "job",
+        "label": "Job",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(coredns_build_info, job)",
+        "query": "label_values(coredns_build_info, job)",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "instance",
+        "label": "Instance",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values(coredns_build_info{job=~\"${job:regex}\"}, instance)",
+        "query": "label_values(coredns_build_info{job=~\"${job:regex}\"}, instance)",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "server",
+        "label": "Server",
+        "description": "CoreDNS server block listener label (e.g. dns://:53); filters DNS traffic, cache, plugin, ACL, and DNSSEC panels.",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values({__name__=~\"coredns_dns_requests_total|coredns_cache_entries|coredns_plugin_enabled\", job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, server)",
+        "query": "label_values({__name__=~\"coredns_dns_requests_total|coredns_cache_entries|coredns_plugin_enabled\", job=~\"${job:regex}\", instance=~\"${instance:regex}\"}, server)",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 1,
+        "sort": 1
+      },
+      {
+        "name": "zone",
+        "label": "Zone",
+        "description": "CoreDNS zone label (e.g. '.', 'example.org.', 'dropped'); filters DNS traffic, latency, packet size, plugin, and zone-labeled ACL panels only.",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${datasource}"
+        },
+        "definition": "label_values({__name__=~\"coredns_dns_requests_total|coredns_dns_responses_total\", job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}, zone)",
+        "query": "label_values({__name__=~\"coredns_dns_requests_total|coredns_dns_responses_total\", job=~\"${job:regex}\", instance=~\"${instance:regex}\", server=~\"${server:regex}\"}, zone)",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "options": [],
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 1,
+        "sort": 1
+      }
+    ]
+  },
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": ["10s", "30s", "1m", "5m", "15m", "1h"]
+  },
+  "timezone": "browser",
+  "title": "CoreDNS",
+  "uid": "coredns",
+  "version": 1
+}

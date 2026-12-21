@@ -7,6 +7,7 @@ A collection of Grafana dashboards backed by [Prometheus](https://prometheus.io/
 | Dashboard | Description |
 | --- | --- |
 | [BIND](prometheus/bind.json) | ISC BIND 9 DNS server metrics via the Prometheus bind exporter |
+| [CoreDNS](prometheus/coredns.json) | CoreDNS server metrics via the built-in Prometheus plugin |
 | [HAProxy](prometheus/haproxy-2-full.json) | HAProxy metrics via the Prometheus exporter (HAProxy 2.x) |
 | [Loki / Bloom Build](prometheus/loki-bloom-build.json) | Grafana Loki bloom filter build metrics |
 | [Loki / Bloom Gateway](prometheus/loki-bloom-gateway.json) | Grafana Loki bloom gateway metrics |
@@ -72,6 +73,18 @@ Select **Prometheus**, then use the multi-select **Job** and **Instance** filter
 - `bind_process_*` panels require `--bind.pid-file` (default `/run/named/named.pid`) pointing to a readable PID file on Linux.
 - `bind_response_rcodes_total`, `bind_response_policy_zone_rewrites_total` (`v0.8.0+`), and `bind_zone_serial` depend on exporter build and BIND configuration; panels show `No data` when absent.
 - Legacy task manager metrics (`bind_tasks_running`, `bind_worker_threads`) are disabled by default in `bind_exporter >= v0.8.0` and removed in BIND 9.18+, so they are placed in the collapsed **Exporter & Legacy Task Manager** row.
+
+### CoreDNS
+
+The CoreDNS dashboard uses metrics from CoreDNS's built-in [`prometheus` plugin](https://coredns.io/plugins/metrics/).
+Enable `prometheus :9153` in your `Corefile` and scrape `:9153/metrics` with Prometheus.
+
+Select **Prometheus**, then use the multi-select **Job** and **Instance** filters for a fleet or individual servers. **Server** filters server-block metrics (`coredns_dns_*`, `coredns_cache_*`, `coredns_plugin_enabled`, `coredns_acl_*`, and `coredns_dnssec_*`); **Zone** filters `coredns_dns_*`, `coredns_plugin_enabled`, and zone-labeled `acl` panels only.
+
+- CoreDNS exposes metrics in-process without a dedicated `coredns_up` metric, so scrape health uses Prometheus `up` scoped to targets that emitted `coredns_build_info` within the selected time range (`$__range`). Targets down longer than the selected time range are not counted in **Instances Down**; widen the time range or alert directly on `up`. All `process_*` and `go_*` runtime panels are scoped to active `coredns_build_info` targets so shared jobs or `Job = All` never pull in unrelated exporters.
+- `coredns_cache_*` emits a joined plural `zones` label rather than a per-query `zone` label, so cache panels filter by **Job**, **Instance**, and **Server** only (never **Zone**) to avoid dropping multi-zone cache blocks.
+- Forwarding and cache queries target CoreDNS `>= 1.11` (`coredns_proxy_*{proxy_name="forward"}`, `coredns_cache_requests_total`, `coredns_cache_entries`) with automatic per-target PromQL fallbacks for pre-1.11 releases (`coredns_forward_*`, `coredns_cache_misses_total`, `coredns_cache_size`). The `plugin` label on `coredns_dns_responses_total` requires CoreDNS `>= 1.8`.
+- Plugin panels (`cache`, `forward`, `health`, `reload`, and the collapsed **Optional Plugins: ACL & DNSSEC** and **Optional Plugins: Hosts** rows) depend on the corresponding Corefile plugins being enabled and show `No data` when absent. `coredns_acl_allowed_requests_total` has no `zone` label, and `go_gc_duration_seconds` is exported as a Prometheus Summary (`0.5` / `0.75` / `1` quantiles) rather than a histogram.
 
 ### Storage Health
 
